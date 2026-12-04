@@ -1,6 +1,6 @@
 import Foundation
 
-// The contract is docs/11-client-architecture.md. Web mirrors it in apps/web/src/engine/types.ts.
+// The contract is docs/08-client-architecture.md. Web mirrors it in apps/web/src/engine/types.ts.
 
 /// nil means the value could not be read, which is different from zero.
 public struct DeviceProfile: Hashable, Sendable {

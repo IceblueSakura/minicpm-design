@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks tokens/{light,dark}.json and tokens/themes/*.json, then writes them into the prototype and the clients in apps/.
-// Nothing is written unless every check passes. Rules: docs/02-design-language.md#扩展接口
+// Nothing is written unless every check passes. Rules: docs/05-design-system.md#扩展接口
 // Usage: node tools/tokens.mjs [prototype.html]
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 

@@ -1,7 +1,7 @@
 # WebGPU 浏览器进展与 Web 端侧推理（自定义算子 / LES）调研评估
 
 - **日期：** 2026-11-14
-- **状态：** 调研归档（结论已写入 [决策记录](../docs/10-decisions.md)，Web 侧真实客户端演进与 WebGPU 推理后端开发已决定推迟）
+- **状态：** 调研归档（Web 侧真实客户端演进与 WebGPU 推理后端开发已决定推迟，见 [产品与原则](../docs/01-product.md#双轨分工与项目路线)）
 - **调研目标：** 评估 Chrome、Firefox、Safari（macOS / iOS / iPadOS 三端）截至 2026-11 的 WebGPU 能力边界，判断能否基于 WebGPU 与自定义 WGSL 算子开发 Web 端侧推理，以及能否在浏览器载体上展示 OpenBMB LES 推理能力。
 
 事实把握度说明：无标记为已核实官方文档、源码、发行说明或公开基准文献；**[推断]** 为基于机制推导的结论；**[待实测]** 须在目标真机浏览器实测确认。
@@ -69,7 +69,7 @@
 1. **无法替代原生 LES 轨道作为性能主战场：**
    - **内存底盘过不了 iOS 浏览器关：** 仅主文件 + mmproj + 状态与 `c+K` 专家槽位池即需 3–4 GiB+，远超 iOS Safari Jetsam 安全水位。
    - **I/O 到 GPU 存在沙盒拷贝税：** 原生端由 C++ 调 `preadv` 一次直写共享 `MTLBuffer`；浏览器只能经 `OPFS FileSystemSyncAccessHandle.read` → JS/Wasm 内存 → `device.queue.writeBuffer` → Staging/Metal Copy，且无法像原生端那样精细绕过 OS Page Cache。大块 OPFS 顺序读可达数百 MB/s 至 1.5+ GB/s，但 ~1.29 MiB 随机偏移读在受限沙盒中的真实延迟预计明显升高。**[待实测]**
-   - **并发与隔离依赖：** `SyncAccessHandle.read` 在单 Worker 内阻塞事件循环，要实现计算与读盘重叠，必须拆出 **I/O Worker + Compute Worker + `SharedArrayBuffer`**，要求托管站点配置 **COOP / COEP** 跨域隔离响应头（GitHub Pages 默认不支持直接配置此类响应头，见 [客户端架构](../docs/11-client-architecture.md#接入真实后端)）。
+   - **并发与隔离依赖：** `SyncAccessHandle.read` 在单 Worker 内阻塞事件循环，要实现计算与读盘重叠，必须拆出 **I/O Worker + Compute Worker + `SharedArrayBuffer`**，要求托管站点配置 **COOP / COEP** 跨域隔离响应头（GitHub Pages 默认不支持直接配置此类响应头，见 [客户端架构](../docs/08-client-architecture.md#模拟实现与接入指引)）。
    - **量化核缺口：** 社区 `Q3_K` 格式无现成 WGSL 实现，需从头编写并验证数值一致性。
 2. **未来若仅需“纯前端机制 Demo”时的可行替代思路：**
    - 限定在 **桌面 Chrome / Edge（16 GB+ RAM）** 运行，改用结构同源但体积更小的稀疏 MoE（如总权重 3–6 GiB、主干 ≤ 1.5 GiB）演示“无预取 vs 前瞻深度 K + 统一 LRU 槽位缓存”的实时消融过程 **[推断]**；或在桌面交付中采用浏览器 UI 直连本机 `127.0.0.1` 原生 LES 服务。

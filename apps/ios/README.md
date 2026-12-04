@@ -1,8 +1,8 @@
 # MiniCPM iOS 客户端
 
-初版骨架：界面和规则是真的，推理、下载和各项系统服务是空实现。最低 iOS 27，用系统控件和 Liquid Glass。架构和推理接口见 [客户端架构](../../docs/11-client-architecture.md)，控件映射见 [平台落地](../../docs/07-platforms.md)。
+初版客户端：界面和规则是真的，推理、下载和各项系统服务使用模拟实现。最低 iOS 27，用系统控件和 Liquid Glass。架构和接口契约见 [客户端架构](../../docs/08-client-architecture.md)，状态规则见 [状态规则与不变式](../../docs/03-state-spec.md)，控件映射见 [平台落地](../../docs/07-platforms.md)。
 
-当前阶段重点完善 Web、iOS、macOS 的 UI/UX 设计与客户端骨架，全球 App Store（首发暂不含中国大陆）为首个原生发布目标。端侧推理后端选型与实验独立收敛在 [`backend/`](../../backend/README.md)，双轨分工见 [项目路线](../../docs/14-roadmap.md)。
+当前阶段重点完善 macOS、iOS 的 UI/UX 设计与初版客户端，全球 App Store（首发暂不含中国大陆）为首个原生发布目标。端侧推理后端选型与实验独立收敛在 [`backend/`](../../backend/README.md)，双轨分工见 [产品与原则](../../docs/01-product.md#双轨分工与项目路线)。
 
 ## 在 Mac 上开始
 
@@ -38,7 +38,7 @@
 | `Packages/MiniCPMCore/Tests/MiniCPMCoreTests/FlowRecoveryTests.swift` | 草稿恢复、附件归属/回收、消息重试与重新生成、备份离线/取消/恢复的回归 |
 | `Packages/MiniCPMCore/Sources/MiniCPMCore/Engine.swift` | `Engine`、`ModelStore` 协议，和 Web 的 `apps/web/src/engine/types.ts` 同义 |
 | `Packages/MiniCPMCore/Sources/MiniCPMCore/Services.swift` | 其余系统服务的协议、未接入实现和演示实现 |
-| `Packages/MiniCPMCore/Sources/MiniCPMCore/Stub.swift` | 推理和下载的空实现 |
+| `Packages/MiniCPMCore/Sources/MiniCPMCore/Stub.swift` | 推理和下载的模拟实现 |
 | `MiniCPM/App/` | 入口、根页面、历史列表 |
 | `MiniCPM/Chat/` | 对话、输入框、横幅、标题面板、对话详情 |
 | `MiniCPM/Onboarding/` | 欢迎、选模型、下载 |
@@ -55,13 +55,13 @@
 
 普通界面文字直接用 SwiftUI 的本地化初始化器；提前生成的文案用 `String(localized:)`。同一中文在不同动作里含义不同时，用带 `defaultValue` 和注释的 `LocalizedStringResource` 区分，例如欢迎页的 Continue 与暂停下载后的 Resume。英文数量的复数变化放在 String Catalog，同一句的两个数量各自使用 substitution；容量和时长用 Foundation 格式化后插入整句。
 
-新增文案后在 Mac 上构建一次，查看 Catalog 的新增、过期和待翻译条目。按 [文案与多语言](../../docs/09-i18n-copy.md) 的术语表翻译，特别检查占位符类型、远程目的地和 iCloud 备份的隐私分支。译文由 `agy --model gemini-3.8-flash-high` 生成，繁体两列仍需母语审校。
+新增文案后在 Mac 上构建一次，查看 Catalog 的新增、过期和待翻译条目，并按 [文案与多语言](../../docs/06-copy-i18n.md) 的术语表翻译与检查（重点核对占位符类型、远程目的地和 iCloud 备份的隐私分支；繁体两列仍需母语审校）。
 
 ## 接入真实引擎
 
 以下是选型后的接线参考，当前不按此直接启动后端实现。
 
-1. 在 `MiniCPMCore` 或单独的包里实现 `Engine` 和 `ModelStore`。官方 `MTMDWrapper` 的对应关系见 [客户端架构](../../docs/11-client-architecture.md#接入真实后端)。
+1. 在 `MiniCPMCore` 或单独的包里实现 `Engine` 和 `ModelStore`。官方 `MTMDWrapper` 的对应关系见 [客户端架构](../../docs/08-client-architecture.md#模拟实现与接入指引)。
 2. 改 `AppModel.stubbed(arguments:)`，或者在 `MiniCPMApp.swift` 里直接构造 `AppModel`。界面不用改。
 3. 真实说话输入实现 `DictationService`，放进环境值 `\.dictation`。`isAvailable` 为真时麦克风才出现。
 

@@ -1,4 +1,4 @@
-// The contract the inference backend implements. See docs/11-client-architecture.md.
+// The contract the inference backend implements. See docs/08-client-architecture.md.
 // Everything crossing it is plain data plus AbortSignal, so an implementation can live in a Worker.
 
 export type Capability = 'image' | 'video' | 'audio' | 'speech' | 'live';

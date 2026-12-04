@@ -2,7 +2,7 @@ import SwiftUI
 
 /// `Text` renders only inline markdown, so blocks are split here and each block's inline part goes through
 /// `AttributedString(markdown:)`. Tables are a grid in a horizontal scroller: cells wrap up to a width, and a table
-/// wider than the page scrolls instead of breaking it (docs/05-states.md#回答内容).
+/// wider than the page scrolls instead of breaking it (docs/02-structure.md#回答内容).
 struct MarkdownView: View {
     let text: String
 

@@ -1,12 +1,12 @@
 # 效果图
 
-这里放 Apple 端风格与主题的效果图。只放真实渲染：Mac 上运行的 App、模拟器或 Xcode 预览的截图。不放模拟生成的图，也不拿网页原型的截图代替 App。规则见 [设计语言](../../02-design-language.md#apple-端风格与主题)。
+这里放 Apple 端风格与主题的效果图。只放真实渲染：Mac 上运行的 App、模拟器或 Xcode 预览的截图。不放模拟生成的图，也不拿网页原型的截图代替 App。规则见 [Apple 端风格与主题](../../05-design-system.md#apple-端风格与主题)。
 
 ## 现在的状态
 
 还没有图。App 还没接主题、外观设置和字体，接上以后在 Mac 上按下面的清单渲染。
 
-在那之前，主题的结构可以先在网页原型里看，比如 `index.html?task=report&palette=xuan&theme=dark`，参数见 [状态矩阵](../../05-states.md#主题)。原型的截图不放进这个目录。
+在那之前，主题的结构可以先在网页原型里看，比如 `index.html?task=report&palette=xuan&theme=dark`，入口说明见 [原型状态入口与自动化验证](../../03-state-spec.md#原型状态入口与自动化验证)。原型的截图不放进这个目录。
 
 ## 命名
 

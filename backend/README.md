@@ -4,8 +4,8 @@
 
 ## 与 UI/UX 主线的边界
 
-- **双轨解耦：** 主工作区聚焦 **Web / Desktop / Mobile（重点 Web、iOS、macOS）的 UI/UX 设计与客户端骨架**，见 [项目路线与双轨分工](../docs/14-roadmap.md)。
-- **契约隔离：** 在后端路线完成实证闭环并写回 [决策记录](../docs/10-decisions.md) 之前，所有实验代码、转换脚本与调研记录统一收敛在本目录（及远端 Mac 的 `~/workspace/minicpm-coreai`），不侵入主设计文档序列（`docs/01`–`docs/13`），也不直接修改 `apps/` 中的正式 [`Engine` / `ModelStore`](../docs/11-client-architecture.md#推理接口)。
+- **双轨解耦：** 主工作区聚焦 **macOS、iOS 的 UI/UX 设计与初版客户端**（Web 暂缓），见 [产品与原则](../docs/01-product.md#双轨分工与项目路线)。
+- **契约隔离：** 在后端路线完成实证闭环并定案之前，所有实验代码、转换脚本与调研记录统一收敛在本目录（及远端 Mac 的 `~/workspace/minicpm-coreai`），不侵入主设计文档序列（`docs/01`–`docs/09`），也不直接修改 `apps/` 中的正式 [`Engine` / `ModelStore`](../docs/08-client-architecture.md#模型与系统接口契约)。
 
 ## 目录索引
 

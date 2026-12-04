@@ -38,7 +38,7 @@
 const PROTOTYPE = 'index.html';
 // [group, note, [[label, query, phone-only | desktop-only]]]
 const GROUPS = [
-  ['首次启动', '第一次打开到可以开口。docs/05-states.md', [
+  ['首次启动', '第一次打开到可以开口。docs/03-state-spec.md', [
     ['欢迎', '?onboard=welcome'], ['恢复备份', '?onboard=restore'], ['选模型', '?onboard=model'], ['内存偏小', '?onboard=model&device=low'], ['内存充足', '?onboard=model&device=high'], ['空间不足', '?onboard=model&storage=low'],
     ['下载中', '?onboard=download&dl=62'], ['等待 Wi-Fi', '?onboard=download&dl=34&dlstate=wifi', 'phone'], ['下载中断', '?onboard=download&dl=71&dlstate=failed'],
     ['下载时使用', '?view=empty&dl=62'], ['正在准备模型', '?view=empty&prep=1'], ['第一次开麦', '?view=empty&perm=ask', 'phone'], ['文件不完整', '?onboard=download&dl=100&dlstate=badfile'],
@@ -52,7 +52,7 @@ const GROUPS = [
   ['消息内容', '回答可能出现的所有内容形态。', [
     ['标题、列表、引用、链接', '?task=repot'], ['代码块与产物', '?task=script'], ['宽表、截断、对话快满', '?task=trip'], ['联网前询问', '?task=camping'],
   ]],
-  ['下阶段·全能模型', '第一阶段只有看图模型。这一组和下面所有实时状态都是预留设计，加 stage=2 或 live 参数打开。docs/03-structure.md', [
+  ['下阶段·全能模型', '第一阶段只有看图模型。这一组和下面所有实时状态都是预留设计，加 stage=2 或 live 参数打开。docs/01-product.md', [
     ['新对话', '?view=empty&stage=2'], ['选模型', '?onboard=model&stage=2'], ['内存偏小', '?onboard=model&device=low&stage=2'], ['内存充足', '?onboard=model&device=high&stage=2'],
     ['看图模型（可换到实时）', '?view=empty&model=minicpm-v-4.6&stage=2'], ['看图模型（没有实时）', '?view=empty&model=minicpm-v-4.6&omni=none&stage=2'], ['第一次开麦', '?view=empty&perm=ask&stage=2'],
   ]],
@@ -61,17 +61,17 @@ const GROUPS = [
     ['远看模式', '?view=empty&live=voice&t=6&far=1', 'phone'], ['摄像头', '?view=empty&live=camera&t=6'],
     ['共享屏幕', '?view=empty&live=screen&t=6', 'desktop'], ['主动提醒', '?view=empty&live=camera&t=25&proactive=high'],
   ]],
-  ['实时打断', '系统和环境造成的中断。docs/04-live-session.md', [
+  ['实时打断', '系统和环境造成的中断。docs/09-live-session.md', [
     ['屏幕锁定', '?task=camera&live=voice&t=11&hold=lock'], ['来电', '?task=camera&live=voice&t=11&hold=call'], ['来电结束', '?task=camera&live=voice&t=11&hold=call&ready=1'], ['回到前台', '?task=camera&live=camera&t=11&hold=background&ready=1'],
     ['耳机断开', '?task=camera&live=voice&t=11&hold=route'], ['断线重连', '?task=camera&live=voice&t=11&link=1'], ['闲置·倒计时', '?task=camera&live=camera&t=30&idle=1'], ['闲置·已暂停', '?task=camera&live=camera&t=30&hold=idle'],
     ['发热·放慢', '?task=camera&live=camera&t=11&heat=1'], ['发热·只用声音', '?task=camera&live=camera&t=11&heat=2'], ['发热·暂停', '?task=camera&live=camera&t=11&hold=heat'],
     ['电量·放慢', '?task=camera&live=camera&t=11&battery=1'], ['电量·只用声音', '?task=camera&live=camera&t=11&battery=2'], ['电量·语音实时', '?task=camera&live=voice&t=11&battery=2'], ['电量·暂停', '?task=camera&live=voice&t=11&hold=battery'], ['电量·接上电源', '?task=camera&live=voice&t=11&hold=battery&ready=1'],
     ['模型中断', '?task=camera&live=voice&t=11&crash=model'], ['实时里写入记忆', '?task=camera&live=voice&t=11&remember=1'],
   ]],
-  ['换模型', '一次只运行一个模型，所有对话共用。docs/03-structure.md', [
+  ['换模型', '一次只运行一个模型，所有对话共用。docs/03-state-spec.md', [
     ['换模型确认', '?view=empty&swap=ask'], ['换模型中', '?view=empty&swap=loading'], ['载不下', '?view=empty&swap=failed&model=minicpm-v-4.6'], ['实时要换模型', '?view=empty&model=minicpm-v-4.6&live=voice'], ['模型设置', '?settings=models'], ['模型设置·内存充足', '?settings=models&device=high'],
   ]],
-  ['运行位置', '这台设备和远程服务可以切换。Web 的“这台设备”是浏览器。docs/03-structure.md', [
+  ['运行位置', '这台设备和远程服务可以切换。Web 的“这台设备”是浏览器。docs/03-state-spec.md', [
     ['浏览器·新对话', '?view=empty&runtime=browser'], ['浏览器·模型设置', '?settings=models&runtime=browser'], ['浏览器·选模型', '?onboard=model&runtime=browser'],
     ['浏览器跑不了', '?view=empty&runtime=nogpu'], ['浏览器跑不了·首次', '?onboard=model&runtime=nogpu'], ['远程连不上', '?view=empty&backend=remote&engine=offline'],
     ['切换后的对话标记', '?task=notes&backend=remote&place=1'],
@@ -81,7 +81,7 @@ const GROUPS = [
     ['远程·实时', '?view=empty&backend=remote&live=camera&t=6'], ['网络不稳', '?view=empty&backend=remote&net=weak&live=camera&t=6'], ['内存紧张', '?view=empty&mem=tight', 'desktop'],
     ['离线模式·远程', '?view=empty&backend=remote&offline=1'], ['离线模式·联网询问', '?task=camping&offline=1'],
   ]],
-  ['崩溃', '模型或应用意外退出之后。docs/04-live-session.md', [
+  ['崩溃', '模型或应用意外退出之后。docs/03-state-spec.md / docs/09-live-session.md', [
     ['模型重启失败', '?task=camera&live=voice&t=11&crash=model&fail=1'], ['上次实时意外结束', '?crash=live'], ['回答中断', '?crash=reply'], ['载入时退出', '?view=empty&crash=load'],
     ['发送崩溃报告', '?view=empty&crash=report'], ['联网记录·崩溃报告', '?settings=network&crash=sent'],
   ]],
@@ -89,15 +89,15 @@ const GROUPS = [
     ['应用锁', '?lock=1'], ['后台遮盖', '?cover=1'], ['隐私与数据', '?settings=privacy'], ['已记住的内容', '?settings=memories'], ['联网记录', '?settings=network'],
     ['联网记录·远程', '?settings=network&backend=remote'], ['联网记录·备份', '?settings=network&backup=on'], ['已记住的内容·远程', '?settings=memories&backend=remote'],
   ]],
-  ['备份与迁移', '备份是用户开启的。Android 和 Web 只有导出导入。docs/08-privacy.md', [
+  ['备份与迁移', '备份是用户开启的。Android 和 Web 只有导出导入。docs/04-privacy.md', [
     ['备份关闭', '?settings=privacy&import=none'], ['没有 iCloud（Android）', '?settings=privacy&backup=none'], ['备份开启', '?settings=privacy&backup=on'], ['正在备份', '?settings=privacy&backup=running'], ['iCloud 空间不够', '?settings=privacy&backup=full'], ['没有登录', '?settings=privacy&backup=signedout'],
     ['浏览器·只有导出', '?settings=privacy&runtime=browser&import=none'], ['导入失败', '?settings=privacy&import=failed'], ['新对话·备份开启', '?view=empty&backup=on'],
   ]],
-  ['运行参数与测量', '测量就近可见，参数分层披露。docs/03-structure.md', [
+  ['运行参数与测量', '测量就近可见，参数分层披露。docs/02-structure.md', [
     ['运行详情', '?task=report&run=1'], ['运行方式·自定义', '?settings=models&params=custom'], ['参数·都是推荐值', '?settings=advanced'],
     ['参数·已调整', '?settings=advanced&params=custom'], ['参数·记忆太长', '?settings=advanced&params=custom&device=low'], ['参数·模型太大', '?settings=advanced&device=low&model=minicpm-v-4.5'],
   ]],
-  ['主题', '六套主题只换内容层的纸面和模型色，信号色不变。勾“深色”看深色值。docs/02-design-language.md', [
+  ['主题', '六套主题只换内容层的纸面和模型色，信号色不变。勾“深色”看深色值。docs/05-design-system.md', [
     ['素', '?task=report&palette=plain'], ['青瓷（默认）', '?task=report&palette=celadon'], ['宣纸', '?task=report&palette=xuan'], ['靛蓝', '?task=report&palette=indigo'], ['紫藤', '?task=report&palette=wisteria'], ['实验台', '?task=report&palette=lab'],
     ['增强对比度', '?task=report&contrast=more'], ['实验台·增强对比度', '?task=report&palette=lab&contrast=more'], ['主题选择', '?settings=general&palette=xuan'], ['不认识的主题', '?task=report&palette=unknown'],
   ]],

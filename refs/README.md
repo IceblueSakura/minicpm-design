@@ -2,7 +2,7 @@
 
 这里用 git submodule 引入八个上游只读仓库，用来对照**现有客户端界面实现**、**端侧推理引擎与桌面交互**以及**模型能力/部署契约**，不是本项目代码，不参与原型构建，也不改动其中任何文件。
 
-原型仍然是 [`../index.html`](../index.html) 一份。客户端部分回答"结构、状态和文案在真实客户端里长什么样"，不决定本项目的样式（样式只对 Web 定稿，见 [设计语言](../docs/02-design-language.md)）；引擎与模型仓库只作只读对照基线，不直接锁定本项目的后端路线。
+原型仍然是 [`../index.html`](../index.html) 一份。客户端部分回答"结构、状态和文案在真实客户端里长什么样"，不决定本项目的样式（样式只对 Web 定稿，见 [设计语言、主题与组件](../docs/05-design-system.md)）；引擎与模型仓库只作只读对照参考，不直接锁定本项目的后端路线。
 
 ## 拉取
 
@@ -84,7 +84,7 @@ React 版（`frontend/mobile/`，React 19 + TypeScript + Vite）：
 | `frontend/mobile/src/duplex/AudioDuplexScreen.tsx`、`VideoDuplexScreen.tsx` | 语音/视频通话全屏界面 |
 | `frontend/mobile/src/duplex/{DuplexLogBubble.tsx,duplex.css,useDuplexSession.ts}` | 通话中的对话气泡、样式、会话状态机 |
 | `frontend/mobile/src/shared/OmniSettingsWidget.tsx`、`settings-widget-entry.tsx` | 可嵌入设置面板的做法 |
-| `frontend/mobile/src/i18n/{zh,en}.ts` | 双语 key 表，可与我们 [文案与多语言](../docs/09-i18n-copy.md) 对照 |
+| `frontend/mobile/src/i18n/{zh,en}.ts` | 双语 key 表，可与我们 [文案与多语言](../docs/06-copy-i18n.md) 对照 |
 | `docs/site/zh/frontend/{index,components,pages,audio,duplex-session}.html` | **中文前端规格**：页面与路由、UI 组件、音频处理、双工会话各一章，含状态字段和协议细节 |
 
 没有模型管理页，设置只有那个 widget。页面按浏览器与麦克风/摄像头的约束设计，原生端不能照搬。

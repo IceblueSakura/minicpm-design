@@ -1,6 +1,6 @@
 # MiniCPM Web
 
-真实 Web 客户端的初版。界面、状态和规则是真的，推理和下载是空实现。样式来自原型，这是 Web 的最终样式。结构和接口见 [客户端架构](../../docs/11-client-architecture.md)。
+真实 Web 客户端的初版。界面、状态和规则是真的，推理和下载使用模拟实现。样式来自原型，这是 Web 的最终样式。结构和接口见 [客户端架构](../../docs/08-client-architecture.md)，状态规则见 [状态规则与不变式](../../docs/03-state-spec.md)。
 
 ```sh
 npm install
@@ -14,7 +14,7 @@ npm run build
 | 路径 | 内容 |
 |---|---|
 | `src/engine/types.ts` | 推理接口：`Engine`、`ModelStore`、`GenerationEvent` |
-| `src/engine/stub.ts` | 空实现 |
+| `src/engine/stub.ts` | 模拟实现 |
 | `src/engine/index.ts` | **接入 WebGPU 后端改这里** |
 | `src/core/` | 状态和规则，不依赖 React。`selectors.ts` 里是所有隐私文案 |
 | `src/ui/` | React 界面 |
@@ -23,7 +23,7 @@ npm run build
 
 ## 打开失败状态
 
-`?stub=` 让空实现模拟失败，可以写多个。
+`?stub=` 让模拟实现模拟失败，可以写多个。
 
 | 参数 | 状态 |
 |---|---|

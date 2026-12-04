@@ -3,7 +3,7 @@ import Observation
 
 // State and rules of the client. Words live in the app layer: everything here that reaches
 // the screen is a typed value, so the rules can be tested and the copy can be translated.
-// The product rules are docs/03-structure.md, docs/05-states.md and docs/08-privacy.md.
+// The product rules are docs/02-structure.md, docs/03-state-spec.md and docs/04-privacy.md.
 
 public enum BackendState: Sendable {
     case remoteNotSet, offlineMode, noGPU, notResponding, noModel, ready
