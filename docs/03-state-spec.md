@@ -1,6 +1,6 @@
 # 状态规则与不变式
 
-本文是产品核心规则、状态机、生命周期恢复与安全不变式的唯一权威规格源，作为下一阶段为 UI 与规则层构建 TLA+ 形式化验证的依据。跨端规则层（`apps/ios/Packages/MiniCPMCore` 与 `apps/web/src/core`）必须遵守本规格。
+本文是产品核心规则、状态机、生命周期恢复与安全不变式的唯一权威规格源，作为下一阶段为 UI 与规则层构建 TLA+ 形式化验证的依据。跨端规则层（`apps/Packages/MiniCPMCore` 与 `apps/web/src/core`）必须遵守本规格。
 
 下阶段实时会话的状态机见 [实时会话（下阶段）](09-live-session.md)。
 
@@ -34,13 +34,13 @@
 | `currentModel` | 模型选项 ID 或空 | `currentOptionID: String?` | `model: string \| null` |
 | `loadedModel` | 已载入 ID 或空 | `loadedOptionID: String?` | `loaded: string \| null` |
 | `loadingModel` | 载入中 ID 或空 | `loadingOptionID: String?` | `loading: string \| null` |
-| `swapFrom` | 切换前原模型 ID 或空 | 由 `loadedOptionID` 兼任（见文末差异） | `swapFrom: string \| null` |
+| `swapFrom` | 切换前原模型 ID 或空 | `swapFromOptionID: String?`（`ModelLifecycle`，转发自 `AppModel`） | `swapFrom: string \| null` |
 | `swapFail` | `{id, restoredTo}` 或空 | `swapFailure: SwapFailure?` | `swapFail: {id, cold} \| null` |
 | `loadCrashed` | 载入崩溃选项 ID 或空 | `crashedLoadOptionID: String?` | `loadCrashed: boolean` |
 | `download` | `{id, status}` 或空 | `download: DownloadState?` | `dl: Download \| null` |
 | `reply` | `{conversationID, itemID}` 或空 | `reply: ReplyState?` | `reply: {conversationId, itemId} \| null` |
 | `queued` | `{conversationID, userID}` 或空 | `isQueued` + `queuedConversationID` / `queuedUserID` | `queued: boolean` |
-| `backupState` | `{isOn, status, hasCloudCopy}` + `backupOperation` | `backup: BackupState` + `backupOperation` / `backupUploadTask` | 待接入 |
+| `backupState` | `{isOn, status, hasCloudCopy}` + `backupOperation` | `backup: BackupState` + `backupOperation: BackupOperationKind`（`BackupCoordinator`） | 待接入 |
 | `isLocked` | 布尔 | `isLocked: Bool` | 不适用 |
 
 ## 派生状态与界面投影
@@ -134,7 +134,7 @@ stateDiagram-v2
 
 - **原型汇总与参数**：打开 [`states.html`](../states.html) 查看按场景分组的状态卡片；全量查询参数以 [`index.html`](../index.html) 末尾 `Boot` 注释为准。
 - **自动化回归套件**：
-  - Swift 规则与恢复测试：[`RulesTests.swift`](../apps/ios/Packages/MiniCPMCore/Tests/MiniCPMCoreTests/RulesTests.swift) 与 [`FlowRecoveryTests.swift`](../apps/ios/Packages/MiniCPMCore/Tests/MiniCPMCoreTests/FlowRecoveryTests.swift)。
+  - Swift 规则与恢复测试：[`RulesTests.swift`](../apps/Packages/MiniCPMCore/Tests/MiniCPMCoreTests/RulesTests.swift)、[`FlowRecoveryTests.swift`](../apps/Packages/MiniCPMCore/Tests/MiniCPMCoreTests/FlowRecoveryTests.swift) 与 [`StateMachineVerificationTests.swift`](../apps/Packages/MiniCPMCore/Tests/MiniCPMCoreTests/StateMachineVerificationTests.swift)。
   - 原型无头浏览器流回归：[`tools/check-flows.mjs`](../tools/check-flows.mjs)。
 - **通用验收条件**：浅色 / 深色 / 增强对比度、6 套主题、多窗口宽度（`360 / 390 / 768 / 1280 / 1512`）、四语最长文案、Dynamic Type 最大动态字体、仅键盘与读屏无障碍。
 
@@ -144,8 +144,8 @@ stateDiagram-v2
 
 | 检查项 | 当前状态 | 目标要求 |
 |---|---|---|
-| `cannotSend` 对 `remoteNotSet` 的处理 | Web `selectors.ts` 阻断 `unset`；iOS `AppModel.swift` 未把 `.remoteNotSet` 列入 `cannotSend`，会生成失败消息 | 统一拦截发送、保留草稿并引导设置地址 |
+| `cannotSend` 对 `remoteNotSet` 的处理 | **已对齐**：Web `selectors.ts` 与 iOS `AppModel.swift` 均阻断 `.remoteNotSet`，保留草稿并引导设置地址 | 统一拦截发送、保留草稿并引导设置地址 |
 | 在线备用开启前同意流 | 当前 `AppModel` / `store.ts` 切换远程仍为直接切换+撤销 | 按合规要求改为开启前确认同意并记录 `host` 与同意时间 |
-| `can(_:)` 能力交集 | 当前仅读取当前模型的 `capabilities` | 收紧为“当前版本支持 ∩ 模型能力”，防止新模型文件越界打开隐藏功能 |
-| 模型切换卸载中间态 | Web 卸载即清空 `loaded` 并维护 `swapFrom`；iOS 卸载期间保留 `loadedOptionID` 供取消使用 | 在 TLA+ 模型中显式拆出 `unloading` 与 `swapFrom`，消除两态混用歧义 |
-| “清除全部”撤销策略 | iOS 立即清除且不可撤销；Web 存在撤销轻提示 | 统一为确认后清除、不可撤销 |
+| `can(_:)` 能力交集 | **已对齐**：iOS `AppModel.can(_:)` 已收紧为 `supportedCapabilities ∩ currentOption.capabilities`（当前阶段仅 `[.image, .video]`） | 收紧为“当前版本支持 ∩ 模型能力”，防止新模型文件越界打开隐藏功能 |
+| 模型切换卸载中间态与排空栅栏 | **已对齐**：iOS 已拆出 `swapFromOptionID` 与 `loadPhase`（`ModelLifecycle`），切换立即清 `loadedOptionID`，并经 `Engine.drain()` 排空在途生成与图片预处理后再 `unload`/`load`；`BackupCoordinator` 串行互斥与离线复检已通过 TLC 验证与反例回放 | 消除 `loadedOptionID` 两态混用歧义并保证原生排空与备份串行互斥 |
+| “清除全部”撤销策略 | iOS 立即清除且不可撤销；Web（当前暂停）存在撤销轻提示 | 统一为确认后清除、不可撤销 |

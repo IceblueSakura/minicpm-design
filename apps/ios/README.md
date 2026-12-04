@@ -26,6 +26,19 @@
 | `capture` | 配合 `services`：正在录屏，打开“录屏时遮盖内容”后遮盖 |
 | `hot` | 配合 `services`：设备发热。只写入 `AppModel.thermal`，还没有界面 |
 | `lockfail` | 配合 `services`：验证总是失败，停在锁定页 |
+| `rich` | 走查用。回答里有表格、代码块和测量行，数据放在内存里，不会覆盖你自己的对话和设置 |
+
+走查和截图用的其他启动参数，iOS 和 [macOS 客户端](../macos/README.md)通用：
+
+| 参数 | 值 |
+|---|---|
+| `-theme <id>` | `plain`、`celadon`、`xuan`、`indigo`、`wisteria`、`lab` |
+| `-appearance <值>` | `system`、`light`、`dark` |
+| `-accent <值>` | `system`、`theme`（只影响 Mac） |
+| `-settings <页>` | 启动后直接打开设置的某一页，比如 `appearance`、`models`、`privacy` |
+| `-gallery <section>` | （仅 `DEBUG`）直接打开 `MiniCPMUI` 组件陈列台，可选 `all`、`theme`、`conversation`、`markdown`、`banners`、`resource`、`models`、`metrics`、`onboarding` |
+
+例如 `-stub rich -theme celadon -appearance dark -settings appearance` 或 `-gallery conversation -theme celadon -appearance light`。模拟器的外观、增强对比度和字号另用 `xcrun simctl ui booted ...` 切换，见 [风格走查](../../docs/assets/style/README.md)。
 
 对话里发这些内容，能走到由模型决定的路径：以“记住”开头、含“查一下”、“提醒我”、“备忘”、“写长点”。
 
@@ -33,23 +46,24 @@
 
 | 路径 | 内容 |
 |---|---|
-| `Packages/MiniCPMCore/` | 状态和规则，不依赖 SwiftUI，用 `swift test` 测试 |
-| `Packages/MiniCPMCore/Sources/MiniCPMCore/AppModel.swift` | 全部产品规则：运行位置、当前模型、发送、下载、隐私声明 |
-| `Packages/MiniCPMCore/Tests/MiniCPMCoreTests/FlowRecoveryTests.swift` | 草稿恢复、附件归属/回收、消息重试与重新生成、备份离线/取消/恢复的回归 |
-| `Packages/MiniCPMCore/Sources/MiniCPMCore/Engine.swift` | `Engine`、`ModelStore` 协议，和 Web 的 `apps/web/src/engine/types.ts` 同义 |
-| `Packages/MiniCPMCore/Sources/MiniCPMCore/Services.swift` | 其余系统服务的协议、未接入实现和演示实现 |
-| `Packages/MiniCPMCore/Sources/MiniCPMCore/Stub.swift` | 推理和下载的模拟实现 |
+| `../Packages/MiniCPMCore/` | 状态和规则，不依赖 SwiftUI，用 `swift test` 测试 |
+| `../Packages/MiniCPMCore/Sources/MiniCPMCore/AppModel.swift` | 对外的门面，把调用转给 `ModelLifecycle`、`BackupCoordinator`、`ResourceMonitor` 和 `AppModel+*.swift`。产品规则按这些文件拆分 |
+| `../Packages/MiniCPMUI/` | iOS 和 macOS 共用的 SwiftUI：主题环境、模型选择、资源面板、测量行、Markdown。不含 sheet、popover、inspector、`NavigationStack` 这类外壳，由各端自己组装 |
+| `../Packages/MiniCPMCore/Tests/MiniCPMCoreTests/FlowRecoveryTests.swift` | 草稿恢复、附件归属/回收、消息重试与重新生成、备份离线/取消/恢复的回归 |
+| `../Packages/MiniCPMCore/Sources/MiniCPMCore/Engine.swift` | `Engine`、`ModelStore` 协议，和 Web 的 `apps/web/src/engine/types.ts` 同义 |
+| `../Packages/MiniCPMCore/Sources/MiniCPMCore/Services.swift` | 其余系统服务的协议、未接入实现和演示实现 |
+| `../Packages/MiniCPMCore/Sources/MiniCPMCore/Stub.swift` | 推理和下载的模拟实现 |
 | `MiniCPM/App/` | 入口、根页面、历史列表 |
 | `MiniCPM/Chat/` | 对话、输入框、横幅、标题面板、对话详情 |
 | `MiniCPM/Onboarding/` | 欢迎、选模型、下载 |
 | `MiniCPM/Settings/` | 设置全部页面 |
 | `MiniCPM/Shared/Copy.swift` | 把 Core 的类型化状态翻成文案。规则层不写文案 |
-| `MiniCPM/Assets.xcassets/*.colorset`、`Themes/` | 由 `node tools/tokens.mjs` 生成，不要手改。`Themes/` 是六套主题的内容层颜色，带增强对比度外观 |
-| `Packages/MiniCPMCore/Sources/MiniCPMCore/ThemeCatalog.generated.swift`、`MiniCPM/Shared/ThemeNames.generated.swift` | 主题注册表和显示名，同样由工具生成。界面还没接主题 |
+| `MiniCPM/Assets.xcassets/AccentColor.colorset` | 由 `node tools/tokens.mjs` 生成，不要手改；所有 6 套主题 96 个内容层 colorset 均已收敛进 [`../Packages/MiniCPMUI/Sources/MiniCPMUI/Resources/Colors.xcassets`](../Packages/MiniCPMUI/Sources/MiniCPMUI/Resources/Colors.xcassets) |
+| `../Packages/MiniCPMCore/Sources/MiniCPMCore/ThemeCatalog.generated.swift`、`../Packages/MiniCPMUI/Sources/MiniCPMUI/Theme/ThemeNames.generated.swift` | 主题注册表和显示名，同样由工具生成，共享文字在 `MiniCPMUI/Resources/Localizable.xcstrings`（`Bundle.module` + `L(...)`） |
 
 ## 界面语言
 
-支持 English、简体中文、繁體中文（台灣）、繁體中文（香港）。以简体中文为源语言，界面文案在 `MiniCPM/Localizable.xcstrings`，系统权限说明在 `MiniCPM/InfoPlist.xcstrings`，由 Xcode 抽取和编译，不引入第三方本地化框架。
+支持 English、简体中文、繁體中文（台灣）、繁體中文（香港）。以简体中文为源语言，跨端共用界面文案在 `../Packages/MiniCPMUI/Sources/MiniCPMUI/Resources/Localizable.xcstrings`（通过 `L(...)` / `Bundle.module` 读取），iOS 独占外壳文案在 `MiniCPM/Localizable.xcstrings`，系统权限说明在 `MiniCPM/InfoPlist.xcstrings`，由 Xcode 抽取和编译，不引入第三方本地化框架。
 
 默认跟随系统；“设置 → 通用 → 界面语言”打开系统的 App 设置。语言选择交给 iOS，不在应用里另存偏好或只覆盖 SwiftUI 的 `locale`。回答语言是另一项偏好，不自动翻译模型回答、用户内容或已有文件名。
 
@@ -86,7 +100,7 @@
 
 ```sh
 cd apps/ios
-(cd Packages/MiniCPMCore && swift test)
+(cd ../Packages/MiniCPMCore && swift test)
 xcodebuild -scheme MiniCPM -destination 'platform=iOS Simulator,name=iPhone 18 Pro' analyze
 ```
 
@@ -128,4 +142,4 @@ xcodebuild -scheme MiniCPM -destination 'platform=iOS Simulator,name=iPhone 18 P
 - 说话输入、联网搜索、定时通知、备忘录、备份、导出导入、打开时验证和录屏遮盖有接口和规则，真实实现还没有。
 - 锁定时不构建对话内容，挂在对话上的标题面板和对话详情应随之关闭，还没在模拟器上走查。设置在锁定前关闭；导出后的分享面板挂在根视图上，锁定时还在。
 - 下阶段的实时、语音回复和全能模型没有实现。`Conversation` 读到不认识的条目会跳过。
-- macOS 客户端将在 `apps/macos/` 下拆分为独立工程，直接共用 `MiniCPMCore`（已声明 macOS 27）。
+- macOS 客户端是 `apps/macos/` 下的独立工程，共用 `MiniCPMCore` 和 `MiniCPMUI`，见 [macOS 客户端](../macos/README.md)。

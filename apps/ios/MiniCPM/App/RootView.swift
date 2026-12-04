@@ -1,10 +1,32 @@
 import MiniCPMCore
+import MiniCPMUI
 import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var reader = SpeechReader()
+    @State private var feedbackCount = 0
+    @State private var lastFeedback: FeedbackEvent = .sent
+
+    private var iosActions: PlatformActions {
+        var base = PlatformActions.live
+        base.triggerFeedback = { event in
+            guard model.prefs.haptics else { return }
+            lastFeedback = event
+            feedbackCount &+= 1
+        }
+        return base
+    }
+
+    private var sensoryKind: SensoryFeedback {
+        switch lastFeedback {
+        case .sent: .impact(flexibility: .soft)
+        case .copied: .success
+        case .switched: .selection
+        case .warning: .warning
+        }
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -23,9 +45,16 @@ struct RootView: View {
         }
         .privacyCovered()
         .overlay(alignment: .bottom) {
-            if model.onboarding != nil { ToastView() }
+            if model.onboarding != nil { ToastBanner() }
         }
         .environment(reader)
+        .environment(\.minicpmActions, iosActions)
+        .sensoryFeedback(sensoryKind, trigger: feedbackCount)
+        .onChange(of: model.currentOptionID) { oldValue, newValue in
+            if oldValue != nil && oldValue != newValue {
+                iosActions.triggerFeedback(.switched)
+            }
+        }
         .sheet(item: $model.settingsRoute) { page in
             SettingsView(start: page)
         }
@@ -42,6 +71,8 @@ struct RootView: View {
                 model.didBecomeActive()
             }
         }
+        // Outermost, so the sheets above inherit the theme, the appearance and the tint too.
+        .minicpmTheme(themeID: model.prefs.themeID, appearance: model.prefs.appearance, accentPreference: .theme)
     }
 }
 
@@ -106,7 +137,7 @@ struct MainView: View {
             ConversationListView(column: $column)
                 // Otherwise the composer area shows it. On a phone the history covers that.
                 .overlay(alignment: .bottom) {
-                    if sizeClass == .compact && column == .sidebar { ToastView() }
+                    if sizeClass == .compact && column == .sidebar { ToastBanner() }
                 }
         } detail: {
             ChatView()

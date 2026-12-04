@@ -1,12 +1,14 @@
 import MiniCPMCore
+import MiniCPMUI
 import SwiftUI
 
 /// Tapping the title: what the desktop header and composer show at once lives here on a phone.
 struct TitleSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var asking: ModelOption?
+    @Environment(\.minicpmTheme) private var theme
+    @Environment(\.minicpmActions) private var actions
+    @State private var showsResources = false
     /// Runs after this sheet closes, because another sheet cannot open from under it.
     let after: @MainActor (@escaping @MainActor () -> Void) -> Void
     let rename: @MainActor () -> Void
@@ -26,13 +28,11 @@ struct TitleSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(model.modelChoices) { option in
-                        modelRow(option)
-                        // A mistap must do nothing, so the confirm opens in place. System menus cannot expand, so it is a row here.
-                        if sizeClass == .compact, asking == option {
-                            SwapConfirmRow(option: option) { asking = nil }
-                        }
-                    }
+                    // A mistap must do nothing, so the confirm opens in place, under the row.
+                    ModelChoiceList(style: .switcher) { _ in close { model.settingsRoute = .models } }
+                    ModelLoadStatusRow()
+                    ResourcePill { showsResources = true }
+                        .listRowInsets(EdgeInsets())
                 } header: {
                     Text(model.isRemote ? "模型 · 所有对话共用" : "模型 · 一次只运行一个，所有对话共用")
                 }
@@ -70,51 +70,19 @@ struct TitleSheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
-            .overlay(alignment: .bottom) { ToastView(announces: false) }
+            .overlay(alignment: .bottom) { ToastBanner(announces: false) }
             .privacyCovered(inSheet: true)
-            .confirmationDialog("换用这个模型？", item: regularAsking, titleVisibility: .visible) { option in
-                Button("换用") { model.setModel(option.id) }
-                Button("先不换", role: .cancel) {}
-            } message: { option in
-                Text(Swap.message(option, model))
-            }
-        }
-    }
-
-    private var regularAsking: Binding<ModelOption?> {
-        Binding { sizeClass == .compact ? nil : asking } set: { asking = $0 }
-    }
-
-    private func modelRow(_ option: ModelOption) -> some View {
-        let missing = !model.isRemote && !model.installed.contains(option.id)
-        return Button {
-            if missing {
-                close { model.settingsRoute = .models }
-            } else if option.id != model.currentOptionID {
-                if model.reply != nil {
-                    model.setModel(option.id)
-                } else {
-                    asking = option
-                }
-            }
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(option.name).foregroundStyle(Color.primary)
-                    Text(missing ? String(localized: "未下载，去设置里下载") : model.isRemote ? Copy.capabilities(option) : "\(Copy.spec(option)) · \(Copy.capabilities(option))")
-                        .font(.caption)
-                        .foregroundStyle(Color.secondary)
-                }
-                Spacer()
-                if option.id == model.currentOptionID {
-                    Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityLabel("使用中")
-                }
+            .navigationDestination(isPresented: $showsResources) {
+                ResourceDetailView(onOpenModelSettings: { close { model.settingsRoute = .models } })
+                    .navigationTitle("资源状态")
+                    .navigationBarTitleDisplayMode(.inline)
             }
         }
     }
 
     private func placeRow(_ place: Place, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         Button {
+            if model.place != place { actions.triggerFeedback(.switched) }
             if place == .remote && model.remoteURL.isEmpty {
                 close { model.setPlace(.remote) }
             } else {
@@ -128,7 +96,7 @@ struct TitleSheet: View {
                 }
                 Spacer()
                 if model.place == place {
-                    Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityLabel("使用中")
+                    Image(systemName: "checkmark").foregroundStyle(theme.jade).accessibilityLabel("使用中")
                 }
             }
         }
@@ -137,32 +105,5 @@ struct TitleSheet: View {
     private func close(then action: @escaping @MainActor () -> Void) {
         after(action)
         dismiss()
-    }
-}
-
-enum Swap {
-    @MainActor
-    static func message(_ option: ModelOption, _ model: AppModel) -> String {
-        model.isRemote ? String(localized: "所有对话都会改用 \(option.name)。") : String(localized: "所有对话都会改用 \(option.name)，要等约 \(Copy.duration(option.loadSeconds))。", comment: "Model switch confirmation; placeholders are the model name and system-formatted duration.")
-    }
-}
-
-struct SwapConfirmRow: View {
-    @Environment(AppModel.self) private var model
-    let option: ModelOption
-    let close: @MainActor () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(Swap.message(option, model)).font(.footnote)
-            HStack {
-                Button("换用") {
-                    model.setModel(option.id)
-                    close()
-                }
-                .prominentButton()
-                Button("先不换") { close() }.buttonStyle(.bordered)
-            }
-        }
     }
 }

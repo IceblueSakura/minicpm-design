@@ -9,8 +9,10 @@
 | 路径 | 内容 |
 |---|---|
 | [`index.html`](../index.html)、[`docs/`](../docs/)、[`tokens/`](../tokens/) | 设计原型与唯一规格源 |
-| [`apps/ios/`](../apps/ios/README.md) | 真实 iOS 客户端（SwiftUI，最低 iOS 27，仅 macOS 构建） |
-| `apps/macos/`（规划中） | 独立 macOS 客户端（SwiftUI，最低 macOS 27，与 iOS 共用 `MiniCPMCore`） |
+| [`apps/MiniCPM.xcworkspace`](../apps/MiniCPM.xcworkspace) | 统一组织 macOS、iOS 工程与 `apps/Packages/` 共用 SwiftPM 包 |
+| [`apps/ios/`](../apps/ios/README.md) | 真实 iOS 客户端薄壳（SwiftUI，最低 iOS 27，仅 macOS 构建）；组合 `MiniCPMUI` 组件，带 `.sensoryFeedback` 触感反馈与紧凑宽度工具栏收口 |
+| [`apps/macos/`](../apps/macos/README.md) | 独立 macOS 客户端（SwiftUI + `NSViewRepresentable`，最低 macOS 27）；单主窗 `Window`、`@SceneStorage`、`.window` 菜单栏面板、固定侧栏独立 `Settings`、Dock 拖放、`MacComposerTextView` |
+| [`apps/Packages/MiniCPMUI/`](../apps/Packages/MiniCPMUI/) | 7 个垂直域共享 UI 包：`Foundation`（Metrics/Actions/Attachments/Speech/Fonts/Adaptive）、`Brand`、`ConversationKit`、`ResourceKit`、`ModelSwitchKit`、`MetricsKit`、`SettingsKit`、`OnboardingKit`，以及 `#if DEBUG` `Previews/`（`-gallery` 陈列台）与 `MiniCPMUI` 共享 `Colors.xcassets` / `Localizable.xcstrings`（`Bundle.module`）。严格无壳，不含 sheet/popover/inspector/`NavigationStack` |
 | [`apps/web/`](../apps/web/README.md) | Web 客户端初版骨架（Vite、React、TypeScript；当前暂停演进） |
 | [`tools/tokens.mjs`](../tools/tokens.mjs) | 校验全主题对比度与色相规则，通过后同步到原型与 `apps/` |
 
@@ -27,7 +29,7 @@ flowchart TD
   Models -.模拟实现.-> Stub2[StubModelStore]
 ```
 
-**规则层与界面框架解耦**：Apple 端规则层在 [`apps/ios/Packages/MiniCPMCore/`](../apps/ios/Packages/MiniCPMCore/)（已声明支持 iOS 27 与 macOS 27，不依赖 SwiftUI，用 `swift test` 运行 `RulesTests` 与 `FlowRecoveryTests`）；Web 规则层在 [`apps/web/src/core/`](../apps/web/src/core/)。所有用户可见文案保留在界面层（iOS 的 `Copy.swift` 与 String Catalog，Web 的组件与 `selectors.ts`），规则层只输出类型化状态。
+**规则层与界面框架解耦**：Apple 端规则层在 [`apps/Packages/MiniCPMCore/`](../apps/Packages/MiniCPMCore/)（已声明支持 iOS 27 与 macOS 27，不依赖 SwiftUI，用 `swift test` 运行 15 套 77 项测试及 TLA+ 回归）；Web 规则层在 [`apps/web/src/core/`](../apps/web/src/core/)。Apple 端共享文案与组件在 `MiniCPMUI`（`MiniCPMCopy`、`MiniCPMCopy+Resources` 与 `Resources/Localizable.xcstrings`，显式绑定 `Bundle.module`），iOS 与 macOS 各用 `typealias Copy = MiniCPMCopy` 并只在各自 App 保留平台外壳与权限文案（`InfoPlist.xcstrings`），Rules 层只输出类型化状态。`MiniCPMUI` 之上，iOS 和 macOS 各自组装平台外壳，同一条规则两端对照实现。
 
 ## 阶段范围与数据兼容
 
@@ -39,7 +41,7 @@ flowchart TD
 
 ### 1. 推理与模型管理（`Engine` & `ModelStore`）
 
-Apple 端定义在 [`MiniCPMCore/Engine.swift`](../apps/ios/Packages/MiniCPMCore/Sources/MiniCPMCore/Engine.swift)，Web 定义在 [`apps/web/src/engine/types.ts`](../apps/web/src/engine/types.ts)。本机与在线备用是同一个 `Engine` 接口的两个实例，**规则层只响应用户手动切换，绝不在失败时自动切换**。
+Apple 端定义在 [`MiniCPMCore/Engine.swift`](../apps/Packages/MiniCPMCore/Sources/MiniCPMCore/Engine.swift)，Web 定义在 [`apps/web/src/engine/types.ts`](../apps/web/src/engine/types.ts)。本机与在线备用是同一个 `Engine` 接口的两个实例，**规则层只响应用户手动切换，绝不在失败时自动切换**。
 
 | 接口 | 方法 | 契约说明 |
 |---|---|---|
@@ -48,6 +50,7 @@ Apple 端定义在 [`MiniCPMCore/Engine.swift`](../apps/ios/Packages/MiniCPMCore
 | `Engine` | `unload()` | 释放当前模型内存（切换或空闲释放时调用） |
 | `Engine` | `prepareImage(file)` | 图片加入草稿即启动预处理，返回不透明句柄；预处理失败禁止跳过图片生成 |
 | `Engine` | `generate(request)` | 流式生成，产出 `text`、`memory`、`askSearch`、`action`、`cut`、`done`；支持取消并保留已出文字 |
+| `Engine` | `drain()` | 等待在途 `generate()` 生产者任务彻底退出后，再允许 `unload()`、`load()` 或下一次生成（提供默认空实现） |
 | `ModelStore` | `catalog(device)` | 读取硬件配置后列出可选下载项 |
 | `ModelStore` | `installed()` | 返回已下载选项 ID（每个型号最多保留一种规格） |
 | `ModelStore` | `download(optionId)` | 产出状态流（`running/paused/waitingForWiFi/failed/verifying/badFile/finished`）与控制句柄 |
@@ -59,7 +62,7 @@ Apple 端定义在 [`MiniCPMCore/Engine.swift`](../apps/ios/Packages/MiniCPMCore
 
 ### 2. 系统服务与备份数据隔离（`Services`）
 
-iOS 已将外部与系统能力收进 [`MiniCPMCore/Services.swift`](../apps/ios/Packages/MiniCPMCore/Sources/MiniCPMCore/Services.swift) 的 `AppServices` 协议集合，未接入实现抛 `notConnected`，界面提示“这项还没接入”且不修改状态：
+iOS 已将外部与系统能力收进 [`MiniCPMCore/Services.swift`](../apps/Packages/MiniCPMCore/Sources/MiniCPMCore/Services.swift) 的 `AppServices` 协议集合，未接入实现抛 `notConnected`，界面提示“这项还没接入”且不修改状态：
 - `SearchService`（用户确认后发请求并写联网记录）
 - `SystemActionService`（定时通知与写备忘录）
 - `BackupService`（iCloud 备份、恢复与删云）

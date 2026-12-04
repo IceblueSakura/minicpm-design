@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000005 /* MiniCPMCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000006 /* MiniCPMCore */; };
+		A10000000000000000000013 /* MiniCPMUI in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000014 /* MiniCPMUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000005 /* MiniCPMCore in Frameworks */,
+				A10000000000000000000013 /* MiniCPMUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +73,7 @@
 			name = MiniCPM;
 			packageProductDependencies = (
 				A10000000000000000000006 /* MiniCPMCore */,
+				A10000000000000000000014 /* MiniCPMUI */,
 			);
 			productName = MiniCPM;
 			productReference = A10000000000000000000004 /* MiniCPM.app */;
@@ -104,7 +107,8 @@
 			mainGroup = A10000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A1000000000000000000000C /* XCLocalSwiftPackageReference "Packages/MiniCPMCore" */,
+				A1000000000000000000000C /* XCLocalSwiftPackageReference "../Packages/MiniCPMCore" */,
+				A10000000000000000000015 /* XCLocalSwiftPackageReference "../Packages/MiniCPMUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000002 /* Products */;
@@ -362,9 +366,13 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A1000000000000000000000C /* XCLocalSwiftPackageReference "Packages/MiniCPMCore" */ = {
+		A1000000000000000000000C /* XCLocalSwiftPackageReference "../Packages/MiniCPMCore" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/MiniCPMCore;
+			relativePath = ../Packages/MiniCPMCore;
+		};
+		A10000000000000000000015 /* XCLocalSwiftPackageReference "../Packages/MiniCPMUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/MiniCPMUI;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -372,6 +380,10 @@
 		A10000000000000000000006 /* MiniCPMCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MiniCPMCore;
+		};
+		A10000000000000000000014 /* MiniCPMUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MiniCPMUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

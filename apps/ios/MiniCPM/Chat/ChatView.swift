@@ -1,4 +1,5 @@
 import MiniCPMCore
+import MiniCPMUI
 import SwiftUI
 
 struct ChatView: View {
@@ -25,11 +26,14 @@ struct ChatView: View {
                 ThreadView()
             }
         }
+        // Paper only under the conversation. The bars, sheets and inspector stay on system backgrounds.
+        .minicpmPaperBackground()
+        .environment(\.minicpmMetrics, MiniCPMMetrics.platformDefault.with(compactToolBarOnlyLast: sizeClass == .compact))
         .safeAreaBar(edge: .bottom) {
             ComposerArea().onGeometryChange(for: CGFloat.self, of: \.size.height) { composerHeight = $0 }
         }
         // Outside the bar, because a view hanging out of it shows but takes no taps. The height clears a banner of any size.
-        .overlay(alignment: .bottom) { ToastView(bottomInset: composerHeight + 8) }
+        .overlay(alignment: .bottom) { ToastBanner(bottomInset: composerHeight + 8) }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .sheet(isPresented: $showsTitleSheet, onDismiss: { runAfterTitleSheet() }) {
@@ -110,6 +114,7 @@ struct EmptyConversationView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dictation) private var dictation
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.minicpmTheme) private var theme
 
     var body: some View {
         let temporary = model.current.isTemporary
@@ -117,7 +122,7 @@ struct EmptyConversationView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     if typeSize.isAccessibilitySize {
-                        BannerView().multilineTextAlignment(.leading)
+                        StatusBannerView().multilineTextAlignment(.leading)
                     }
                     // The keyboard plus a banner leaves little room, and the words matter more than the mark.
                     if proxy.size.height > 280 {
@@ -125,11 +130,16 @@ struct EmptyConversationView: View {
                     }
                     Text(temporary ? "这段对话不会留下" : "想一起做点什么？")
                         .font(.title2.weight(.semibold))
+                        .foregroundStyle(theme.ink)
                     Text(temporary ? "离开后不保存记录，也不写入记忆。" : dictation.isAvailable ? "打字、说话，或者拍给它看。" : "打字，或者把图片和文档给它看。")
-                        .foregroundStyle(.secondary)
-                    Label(Copy.privacyLine(model.privacy), systemImage: "checkmark.shield")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.ink2)
+                    Label {
+                        Text(Copy.privacyLine(model.privacy))
+                    } icon: {
+                        Image(systemName: "checkmark.shield").foregroundStyle(theme.jade)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(theme.ink2)
                     SceneMenu()
                 }
                 .multilineTextAlignment(.center)

@@ -23,7 +23,7 @@
 | 平台 | 导航结构 | 关键映射 |
 |---|---|---|
 | iOS / iPadOS | `NavigationSplitView`（`preferredCompactColumn` 为详情） | `.sheet` + `presentationDetents`、`.confirmationDialog`、`Menu`、`.contextMenu`、`Form` 进 `NavigationStack`、`.searchable`、自定义轻提示 |
-| macOS | `NavigationSplitView` + `.inspector` | `.popover` / `Menu`、`.confirmationDialog`（贴近选择器作换模型确认）、独立 `Settings` 场景（`⌘,`）、右键 `.contextMenu`、`.searchable` |
+| macOS | `NavigationSplitView` + `.inspector`（`Window` 单主窗 + `@SceneStorage` 列记忆） | `NSTextView` 桌面输入（输入法保护、`⌘V` 粘贴图片/文件、`SendKey`）、Dock 拖放、`.popover` / `Menu`、`.window` 菜单栏面板、`190pt` 固定侧栏独立 `Settings` 窗口（`⌘,`）、全套快捷键、`MiniCPMUI/SettingsKit` 组合 |
 | Android（暂停） | `ListDetailPaneScaffold`（先显示详情） | `ModalBottomSheet`、`DropdownMenu`、`AlertDialog`、`Snackbar`、`SearchBar` |
 | Web（暂停） | 紧凑形态为整页历史 | 返回手势依次关面板、详情、历史、设置 |
 
@@ -70,8 +70,8 @@ iOS 与 macOS 采用应用自建 iCloud 备份（建议 CloudKit 私有数据库
 
 ## macOS 特有
 
-- 独立工程 `apps/macos/` 复用 `MiniCPMCore`，提供完整菜单栏与快捷键（`⌘N` 新对话、`⌘K` 搜索、`⌘B` 侧栏、`⌘I` 详情、`⌘,` 设置、`Esc` 停止；下阶段实时中 `⌥M`/`⌥V`/`⌥F`/`⌥H`）。
-- 关闭窗口默认留在菜单栏（设置可改）；支持拖放文件到窗口与 Dock 图标；设置中可调节文字大小与强调色（默认跟随系统）。
+- 独立工程 `apps/macos/` 通过 [`apps/MiniCPM.xcworkspace`](../apps/MiniCPM.xcworkspace) 复用 `MiniCPMCore` 与 `MiniCPMUI`：采用 `Window` 单主窗（配合 `@SceneStorage` 记住侧栏与检查器开关）、`MacComposerTextView`（CJK 输入法 `hasMarkedText()` 保护、`Return` / `⌘Return` 发送切换、`⌘V` 直接粘贴图片或文件）以及完整快捷键（`⌘N`、`⇧⌘N`、`⌘K`、`⌘B`、`⌘I`、`⇧⌘M`、`⌘⌥T`、`⌘R`、`⇧⌘C`、`⌘⌫`、`⌘,`、`Esc`）。
+- 菜单栏采用 `.window` 样式的弹出面板（复用 `ResourcePill`、`MemoryBreakdownBar` 与“释放模型内存”等快捷动作），关闭主窗默认留在菜单栏（设置可改）；支持拖放文件到窗口与 Dock 图标；设置窗口使用 `190pt` 固定不可折叠左侧栏（`~740×540`），移除移动网络项并增加“开机自动启动”占位项（待正式版接入 `SMAppService` **[待实测]**）以及文字大小、发送方式与强调色调节（默认跟随系统）。
 
 ## iOS 27 与 Web 特有
 
@@ -85,7 +85,7 @@ iOS 与 macOS 采用应用自建 iCloud 备份（建议 CloudKit 私有数据库
 ## 设置项平台差异、多语言与 Token
 
 - **平台特有设置**：界面语言（iOS / Android 跳系统 App 设置，macOS 系统设置，Web 应用内）；文字大小（iOS/Android 跟随系统不重复设，macOS/Web 应用内）；禁止截屏（Android `FLAG_SECURE`，iOS 改为录屏 `sceneCaptureState` 遮盖，Web 不适用）；打开时验证（`LAContext` / `BiometricPrompt`，Web 无）；开机启动（仅 macOS `SMAppService`）；仅 Wi-Fi 下载与触感（仅 iOS/Android）。
-- **多语言与 Token**：iOS / macOS 用 String Catalog，Android 用字符串资源 + `LocaleManager`，Web 用 ICU MessageFormat。[`node tools/tokens.mjs`](../tools/tokens.mjs) 校验全主题对比度与色相后，生成原型 CSS、Web 默认 `tokens.css`、iOS Asset Catalog（含 `Themes/`）、`ThemeCatalog.generated.swift` 与 `ThemeNames.generated.swift`。
+- **多语言与 Token**：iOS / macOS 共用字符串收口到 `MiniCPMUI/Resources/Localizable.xcstrings`（`Bundle.module` + `L(...)`），各 App 仅保留各自入口及系统权限（`InfoPlist.xcstrings`）本地化；Android 用字符串资源 + `LocaleManager`，Web 用 ICU MessageFormat。[`node tools/tokens.mjs`](../tools/tokens.mjs) 校验全主题对比度与色相后，生成原型 CSS、Web 默认 `tokens.css`、MiniCPMUI 共享 `Colors.xcassets`（含 `Themes/`）、各 App 的 `AccentColor.colorset`、`ThemeCatalog.generated.swift` 与 `ThemeNames.generated.swift`。
 
 ## 开发交接方式
 

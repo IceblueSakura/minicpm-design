@@ -1,4 +1,5 @@
 import MiniCPMCore
+import MiniCPMUI
 import SwiftUI
 
 struct ConversationListView: View {
@@ -8,6 +9,7 @@ struct ConversationListView: View {
     @State private var query = ""
     @State private var renaming: Conversation?
     @State private var newTitle = ""
+    @State private var showsResources = false
 
     init(column: Binding<NavigationSplitViewColumn>) {
         _column = column
@@ -24,33 +26,18 @@ struct ConversationListView: View {
         }
     }
 
-    private var visible: [Conversation] {
-        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
-        return model.conversations
-            .filter { !$0.isTemporary && !$0.isFresh }
-            .filter { needle.isEmpty || "\($0.title) \(Copy.sceneName($0.scene))".lowercased().contains(needle) }
-            .sorted { $0.updatedAt > $1.updatedAt }
-    }
-
     var body: some View {
-        let rows = visible
-        let today = rows.filter { Calendar.current.isDateInToday($0.updatedAt) }
-        let earlier = rows.filter { !Calendar.current.isDateInToday($0.updatedAt) }
+        let sections = ConversationGrouper.sections(from: model.conversations, query: query)
         List(selection: selection) {
-            if !today.isEmpty {
-                Section("今天") { ForEach(today) { row($0) } }
-            }
-            if !earlier.isEmpty {
-                Section("更早") { ForEach(earlier) { row($0) } }
+            ForEach(sections) { section in
+                Section(section.title) {
+                    ForEach(section.conversations) { row($0) }
+                }
             }
         }
         .overlay {
-            if rows.isEmpty {
-                if query.isEmpty {
-                    ContentUnavailableView("还没有对话", systemImage: "bubble.left.and.bubble.right", description: Text("开始一段新对话后，它会留在这里。"))
-                } else {
-                    ContentUnavailableView("没有找到“\(query)”", systemImage: "magnifyingglass", description: Text("试试场景名，比如生活助手。"))
-                }
+            if sections.isEmpty {
+                ConversationListEmptyView(query: query)
             }
         }
         .navigationTitle("MiniCPM")
@@ -66,7 +53,20 @@ struct ConversationListView: View {
                 }
             }
         }
-        .safeAreaBar(edge: .bottom) { EngineStatusRow() }
+        .safeAreaBar(edge: .bottom) { ResourcePill { showsResources = true } }
+        .sheet(isPresented: $showsResources) {
+            NavigationStack {
+                ResourceDetailView(onOpenModelSettings: {
+                    showsResources = false
+                    model.settingsRoute = .models
+                })
+                .navigationTitle("资源状态")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { showsResources = false } } }
+            }
+            .privacyCovered(inSheet: true)
+            .presentationDetents([.medium, .large])
+        }
         .alert("重命名", item: $renaming) { conversation in
             TextField("名称", text: $newTitle)
             Button("保存") { model.rename(conversation.id, to: newTitle) }
@@ -75,56 +75,19 @@ struct ConversationListView: View {
     }
 
     private func row(_ conversation: Conversation) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(conversation.title).lineLimit(1)
-                Text("\(Copy.sceneName(conversation.scene)) · \(conversation.updatedAt.formatted(.relative(presentation: .named)))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        ConversationRowView(conversation: conversation)
+            .tag(conversation.id)
+            // Deleting offers undo, so it does not ask first.
+            .swipeActions {
+                Button("删除", systemImage: "trash", role: .destructive) { model.delete(conversation.id) }
             }
-            Spacer()
-            if model.reply?.conversationID == conversation.id {
-                ProgressView().accessibilityLabel("正在生成")
-            } else if conversation.hasUnread {
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 8))
-                    .foregroundStyle(.tint)
-                    .accessibilityLabel("有新回复")
+            .contextMenu {
+                Button("重命名", systemImage: "pencil") {
+                    newTitle = conversation.title
+                    renaming = conversation
+                }
+                Button("导出", systemImage: "square.and.arrow.up") { model.export(conversation.id) }
+                Button("删除", systemImage: "trash", role: .destructive) { model.delete(conversation.id) }
             }
-        }
-        .tag(conversation.id)
-        // Deleting offers undo, so it does not ask first.
-        .swipeActions {
-            Button("删除", systemImage: "trash", role: .destructive) { model.delete(conversation.id) }
-        }
-        .contextMenu {
-            Button("重命名", systemImage: "pencil") {
-                newTitle = conversation.title
-                renaming = conversation
-            }
-            Button("导出", systemImage: "square.and.arrow.up") { model.export(conversation.id) }
-            Button("删除", systemImage: "trash", role: .destructive) { model.delete(conversation.id) }
-        }
-    }
-}
-
-/// Answers "is the model ready" at a glance. Tapping goes to the model settings.
-private struct EngineStatusRow: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        Button {
-            model.settingsRoute = .models
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.currentOption?.name ?? String(localized: "还没选模型")).font(.subheadline.weight(.medium))
-                Text(Copy.engineStatus(model)).font(.caption).foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }
