@@ -88,6 +88,22 @@
     "overlap": {
       "$value": "#FF846628",
       "$description": "两轨重叠的铺色"
+    },
+    "chart-blue": {
+      "$value": "#66A3E6",
+      "$description": "图表矿物蓝（KV / Prefill，Flexoki 风格，避开朱砂）"
+    },
+    "chart-violet": {
+      "$value": "#A68CE0",
+      "$description": "图表矿物紫（多模态编码器 APM/VPM/TTS）"
+    },
+    "chart-sage": {
+      "$value": "#9CC16F",
+      "$description": "图表橄榄绿（声码器 / App 外壳）"
+    },
+    "chart-slate": {
+      "$value": "#9AA5B1",
+      "$description": "图表石墨灰（系统基线 / 次级分段）"
     }
   }
 }

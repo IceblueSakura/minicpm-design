@@ -32,7 +32,7 @@ const errors = [];
 
 /* ---------- Theme files ---------- */
 const THEMEABLE = ['chrome', 'surface', 'raised', 'sunken', 'line', 'line-2', 'control', 'ink', 'ink-2', 'ink-3', 'you-wave', 'jade', 'jade-wave', 'jade-soft', 'on-jade', 'user-bubble'];
-const LOCKED = ['cinnabar', 'cinnabar-soft', 'on-cinnabar', 'amber', 'amber-soft', 'overlap'];
+const LOCKED = ['cinnabar', 'cinnabar-soft', 'on-cinnabar', 'amber', 'amber-soft', 'overlap', 'chart-blue', 'chart-violet', 'chart-sage', 'chart-slate'];
 const MODES = ['light', 'dark', 'light-hc', 'dark-hc'];
 const DEFAULT_THEME = 'celadon';
 const SURFACES = ['theme', 'system'];
@@ -113,6 +113,10 @@ const PAIRS = [
   ['ink', 'user-bubble', TEXT], ['ink-2', 'amber-soft', TEXT], ['ink-2', 'cinnabar-soft', TEXT], ['ink-2', 'jade-soft', TEXT],
   ['jade', 'surface', TEXT], ['jade', 'jade-soft', TEXT], ['on-jade', 'jade', TEXT], ['cinnabar', 'surface', TEXT], ['cinnabar', 'cinnabar-soft', TEXT], ['on-cinnabar', 'cinnabar', TEXT], ['amber', 'amber-soft', TEXT],
   ['jade-wave', 'surface', GRAPHIC], ['you-wave', 'surface', GRAPHIC], ['amber', 'surface', GRAPHIC], ['control', 'surface', GRAPHIC], ['control', 'raised', GRAPHIC],
+  ['chart-blue', 'surface', GRAPHIC], ['chart-blue', 'raised', GRAPHIC],
+  ['chart-violet', 'surface', GRAPHIC], ['chart-violet', 'raised', GRAPHIC],
+  ['chart-sage', 'surface', GRAPHIC], ['chart-sage', 'raised', GRAPHIC],
+  ['chart-slate', 'surface', GRAPHIC], ['chart-slate', 'raised', GRAPHIC],
 ];
 // The model color must not read as a signal: OKLCH hue at least this far from cinnabar and amber.
 const HUE = { cinnabar: 60, amber: 40 };
@@ -132,8 +136,9 @@ for (const t of themes) {
   for (const mode of MODES) {
     const v = t.values[mode], label = `${t.id} ${mode}`;
     contrast(label, v);
-    for (const key of ['jade', 'jade-wave']) {
+    for (const key of ['jade', 'jade-wave', 'chart-blue', 'chart-violet', 'chart-sage']) {
       for (const [signal, min] of Object.entries(HUE)) {
+        if (key.startsWith('chart-') && signal === 'amber') continue;
         const gap = hueGap(v[key], v[signal]);
         if (gap < min) errors.push(`${label}: ${key} hue is ${gap.toFixed(0)}° from ${signal}, needs ${min}°`);
         if (!closest || gap - min < closest.gap - closest.min) closest = { label, key, signal, gap, min };
@@ -160,7 +165,7 @@ const colorset = v => `${JSON.stringify({
   info: { author: 'xcode', version: 1 },
 }, null, 2)}\n`;
 const FOLDER = `${JSON.stringify({ info: { author: 'xcode', version: 1 } }, null, 2)}\n`;
-const ROOT_COLORS = { AccentColor: 'jade', JadeWave: 'jade-wave', JadeSoft: 'jade-soft', OnJade: 'on-jade', Cinnabar: 'cinnabar', CinnabarSoft: 'cinnabar-soft', OnCinnabar: 'on-cinnabar', Amber: 'amber', AmberSoft: 'amber-soft', YouWave: 'you-wave', Overlap: 'overlap', UserBubble: 'user-bubble' };
+const ROOT_COLORS = { AccentColor: 'jade', JadeWave: 'jade-wave', JadeSoft: 'jade-soft', OnJade: 'on-jade', Cinnabar: 'cinnabar', CinnabarSoft: 'cinnabar-soft', OnCinnabar: 'on-cinnabar', Amber: 'amber', AmberSoft: 'amber-soft', YouWave: 'you-wave', Overlap: 'overlap', UserBubble: 'user-bubble', ChartBlue: 'chart-blue', ChartViolet: 'chart-violet', ChartSage: 'chart-sage', ChartSlate: 'chart-slate' };
 
 const swiftString = s => JSON.stringify(s);
 const swiftCase = key => { const p = pascal(key); return p[0].toLowerCase() + p.slice(1); };
