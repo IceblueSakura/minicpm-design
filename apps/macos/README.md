@@ -4,13 +4,37 @@
 
 ## 在 Mac 上开始
 
-需要 Xcode 27（macOS Tahoe 26.6 或更新、Apple 芯片）。
+需要 Xcode 27（macOS Tahoe 26.6 或更新、Apple 芯片）。macOS 工程从相邻 checkout `../../../omni-duplex/macos/SessionHost` 引用 `OmniSessionHost`（相对 `apps/macos`）；iOS 工程不链接它。
 
 1. 打开 [`apps/MiniCPM.xcworkspace`](../MiniCPM.xcworkspace)（或 `apps/macos/MiniCPM.xcodeproj`），选 `My Mac` 运行。
 2. 开发团队是个人团队 `6NY7CFCMUH`，自动签名，开启 App Sandbox。`PRODUCT_BUNDLE_IDENTIFIER` 是占位的 `dev.icebluesakura.minicpm.macos`。
 3. 命令行构建：`xcodebuild -scheme MiniCPM -destination 'platform=macOS' build`（日常分析用 `analyze`）。
 
 `MiniCPM/` 是同步文件夹，加删文件不用改工程。
+
+## M1 签名开发构建：真实模型导入与常驻
+
+默认 Xcode 构建仍是设计原型。当前 M1 开发构建单独打开真实模型准备界面，不运行 `StubEngine`、不显示单工聊天、也不启用麦克风。打包直接使用独立 macOS 工程，不通过共用 workspace 构建 iOS。
+
+从 `minicpm-design` 根目录，在含 CMake 的开发环境中执行（`OMNI_SIGN_IDENTITY` 填本机 Apple Development 身份；`VOICE` 是本地上游 checkout 的 `default_ref_audio.wav`）：
+
+```sh
+# 需要相邻的 omni-duplex checkout（至少含 91545b2）和它已配置的原生构建目录。
+cmake --build ../omni-duplex/build/native --target omni-duplex-helper --parallel
+VOICE=../llama.cpp-omni/tools/omni/assets/default_ref_audio/default_ref_audio.wav
+OUT=$(mktemp -d /private/tmp/minicpm-m1.XXXXXX)
+OMNI_SIGN_IDENTITY="$OMNI_SIGN_IDENTITY" bash apps/macos/build-duplex-app.sh \
+  ../omni-duplex/build/native/omni-duplex-helper "$VOICE" "$OUT/build"
+mkdir "$OUT/relocated"
+mv "$OUT/build/MiniCPM.app" "$OUT/relocated/"
+open -R "$OUT/relocated/MiniCPM.app"
+```
+
+在 Finder 打开选中的 App，再用 **选择模型目录…** 导入带一份 `MiniCPM-o-4_5-*.gguf` 主权重的完整本地目录。App 只读扫描所选目录，生成短期 bookmark，释放自身访问权后才启动或调用 Helper。其余必需资源由引擎校验，缺件时报告文件名。开发构建不持久保存 bookmark，也不把临时授权扩展到未选中的目录。详情见 [`omni-duplex` Helper 协议](../../../omni-duplex/docs/helper-protocol.md)（相邻 checkout）。
+
+加载后从 **开发 › 验证常驻会话** 创建并结束两轮无音频会话；界面只在实际收到两次关闭确认后报告第二轮的 `create_session` → `session_ready` 用时。**释放模型内存** 应回到导入状态。缺件反例可用临时目录中的空文件 `MiniCPM-o-4_5-test.gguf`，预期报告缺少 projector，随后可重新导入完整目录。
+
+本机构建已从 Finder 验证上述流程；两轮由同一 Helper 执行，该次第二轮 **502.8 ms**，未过 `<500 ms`。这次没有开启音频设备；AEC、路由切换和双轨通话仍 **[待实测]**。
 
 ## 启动参数
 

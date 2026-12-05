@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		B10000000000000000000005 /* MiniCPMCore in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000006 /* MiniCPMCore */; };
 		B10000000000000000000013 /* MiniCPMUI in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000014 /* MiniCPMUI */; };
+		B10000000000000000000016 /* OmniSessionHost in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000017 /* OmniSessionHost */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 			files = (
 				B10000000000000000000005 /* MiniCPMCore in Frameworks */,
 				B10000000000000000000013 /* MiniCPMUI in Frameworks */,
+				B10000000000000000000016 /* OmniSessionHost in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -74,6 +76,7 @@
 			packageProductDependencies = (
 				B10000000000000000000006 /* MiniCPMCore */,
 				B10000000000000000000014 /* MiniCPMUI */,
+				B10000000000000000000017 /* OmniSessionHost */,
 			);
 			productName = MiniCPM;
 			productReference = B10000000000000000000004 /* MiniCPM.app */;
@@ -109,6 +112,7 @@
 			packageReferences = (
 				B1000000000000000000000C /* XCLocalSwiftPackageReference "../Packages/MiniCPMCore" */,
 				B10000000000000000000015 /* XCLocalSwiftPackageReference "../Packages/MiniCPMUI" */,
+				B10000000000000000000018 /* XCLocalSwiftPackageReference "../../../omni-duplex/macos/SessionHost" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B10000000000000000000002 /* Products */;
@@ -368,6 +372,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Packages/MiniCPMUI;
 		};
+		B10000000000000000000018 /* XCLocalSwiftPackageReference "../../../omni-duplex/macos/SessionHost" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../../omni-duplex/macos/SessionHost;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -378,6 +386,11 @@
 		B10000000000000000000014 /* MiniCPMUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MiniCPMUI;
+		};
+		B10000000000000000000017 /* OmniSessionHost */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10000000000000000000018 /* XCLocalSwiftPackageReference "../../../omni-duplex/macos/SessionHost" */;
+			productName = OmniSessionHost;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

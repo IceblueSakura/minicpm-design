@@ -3,11 +3,13 @@ import MiniCPMCore
 import SwiftUI
 
 public enum GallerySection: String, CaseIterable, Identifiable, Sendable {
-    case theme, conversation, markdown, banners, resource, models, metrics, onboarding
+    case companion, live, theme, conversation, markdown, banners, resource, models, metrics, onboarding
     public var id: String { rawValue }
 
     public var title: LocalizedStringResource {
         switch self {
+        case .companion: L("桌面伴侣浮条 (HUD)")
+        case .live: L("全双工主窗与测量")
         case .theme: L("主题与色板")
         case .conversation: L("对话与气泡")
         case .markdown: L("Markdown 与代码")
@@ -54,9 +56,12 @@ public struct ComponentGalleryView: View {
     @State private var appearance: AppAppearance
     @State private var fixtureKind: PreviewFixtureKind = .rich
     @State private var model: AppModel
+    @State private var live: LiveShowcaseModel
     @State private var reader = SpeechReader()
     @State private var pickedOnboardingID: String? = "minicpm-v-4.6:q4"
     @State private var inspectedMessage: AssistantMessage?
+    private let onToggleFloatingHUD: (() -> Void)?
+    private let onThemeChange: ((String, AppAppearance) -> Void)?
     #if os(iOS)
     @State private var compactColumn = NavigationSplitViewColumn.detail
     #endif
@@ -64,12 +69,18 @@ public struct ComponentGalleryView: View {
     public init(
         initialSection: GallerySection = .theme,
         initialThemeID: String = ThemeCatalog.defaultID,
-        initialAppearance: AppAppearance = .system
+        initialAppearance: AppAppearance = .system,
+        live: LiveShowcaseModel? = nil,
+        onToggleFloatingHUD: (() -> Void)? = nil,
+        onThemeChange: ((String, AppAppearance) -> Void)? = nil
     ) {
         _section = State(initialValue: initialSection)
         _themeID = State(initialValue: ThemeCatalog.resolve(initialThemeID).id)
         _appearance = State(initialValue: initialAppearance)
         _model = State(initialValue: PreviewFixtures.makeModel(.rich, themeID: initialThemeID, appearance: initialAppearance))
+        _live = State(initialValue: live ?? LiveShowcaseModel())
+        self.onToggleFloatingHUD = onToggleFloatingHUD
+        self.onThemeChange = onThemeChange
     }
 
     public var body: some View {
@@ -83,6 +94,15 @@ public struct ComponentGalleryView: View {
             model = fresh
             await PreviewFixtures.prepareFixture(fresh, kind: fixtureKind)
         }
+        .task(id: section) {
+            guard section == .live || section == .companion else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(83))
+                live.advanceWaveTick()
+            }
+        }
+        .onChange(of: themeID) { _, next in onThemeChange?(next, appearance) }
+        .onChange(of: appearance) { _, next in onThemeChange?(themeID, next) }
         .sheet(item: $inspectedMessage) { message in
             RunDetailsView(
                 message: message,
@@ -138,7 +158,7 @@ public struct ComponentGalleryView: View {
                 detailContent
             }
             .padding(20)
-            .frame(maxWidth: 780, alignment: .leading)
+            .frame(maxWidth: section == .live || section == .companion ? 1040 : 780, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .minicpmPaperBackground()
@@ -163,6 +183,10 @@ public struct ComponentGalleryView: View {
     @ViewBuilder
     private var detailContent: some View {
         switch section {
+        case .companion:
+            companionShowcase
+        case .live:
+            LiveMainWorkspaceShowcase(live: live, onToggleFloatingHUD: onToggleFloatingHUD)
         case .theme:
             ThemeSwatchGrid(selection: $themeID)
         case .conversation:
@@ -232,6 +256,107 @@ public struct ComponentGalleryView: View {
                 .frame(minHeight: 260)
             }
         }
+    }
+
+    private var companionShowcase: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 12) {
+                Text("非抢焦 Liquid Glass 桌面伴侣浮条：无拟人、无性能数字、严守 L1 朱砂采集边界。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if let onToggleFloatingHUD {
+                    let palette = MiniCPMThemePalette(theme: ThemeCatalog.resolve(themeID))
+                    Button(action: onToggleFloatingHUD) {
+                        Label("在真实桌面弹出 / 隐藏浮条 (⇧⌘L)", systemImage: "macwindow.on.rectangle")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(palette.onJade)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(palette.jade, in: .capsule)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            HStack(spacing: 10) {
+                ForEach([LiveTurnState.responding, .userSpeaking, .forceListen, .overlap, .paused, .preparing], id: \.self) { state in
+                    Button(state.statusWord) { live.applyScenario(state) }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
+                Toggle("展开小面板", isOn: $live.isCompanionExpanded)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                Toggle("静音麦 (灭 L1)", isOn: Binding(get: { !live.micOn }, set: { live.micOn = !$0 }))
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+            }
+
+            // Simulated realistic macOS desktop backdrop (code editor / wallpaper contrast check)
+            ZStack {
+                LinearGradient(
+                    colors: appearance == .dark
+                        ? [Color(red: 0.09, green: 0.12, blue: 0.15), Color(red: 0.14, green: 0.18, blue: 0.21), Color(red: 0.10, green: 0.11, blue: 0.14)]
+                        : [Color(red: 0.85, green: 0.90, blue: 0.92), Color(red: 0.92, green: 0.91, blue: 0.88), Color(red: 0.82, green: 0.86, blue: 0.90)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("func handleDuplexEvent(_ event: ControlEvent) {")
+                    Text("    guard session.epoch == event.epoch else { return }")
+                    Text("    audioHost.enqueue(event.pcm24k, commitPoint: .accepted)")
+                    Text("    captureLight.assertL1(hardwareMic: audioHost.isRecording)")
+                    Text("}")
+                }
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(.primary.opacity(0.14))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(24)
+
+                VStack(spacing: 22) {
+                    VStack(spacing: 6) {
+                        Text("交互态（可切换收起胶囊 / 展开小面板）")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        CompanionHUDContentView(live: live, onOpenMainWindow: {})
+                    }
+
+                    Divider().padding(.horizontal, 40)
+
+                    HStack(alignment: .top, spacing: 20) {
+                        VStack(spacing: 6) {
+                            Text("收起胶囊态（采集中 · L1 朱砂）")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            CompanionHUDContentView(live: Self.capsuleSample(paused: false), onOpenMainWindow: {})
+                        }
+                        VStack(spacing: 6) {
+                            Text("收起胶囊态（已暂停 · L1 灭灯 / 琥珀）")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            CompanionHUDContentView(live: Self.capsuleSample(paused: true), onOpenMainWindow: {})
+                        }
+                    }
+                }
+                .padding(28)
+            }
+            .frame(minHeight: 460)
+            .clipShape(.rect(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.quaternary, lineWidth: 1))
+        }
+    }
+
+    private static func capsuleSample(paused: Bool) -> LiveShowcaseModel {
+        let sample = LiveShowcaseModel()
+        sample.isCompanionExpanded = false
+        if paused {
+            sample.applyScenario(.paused)
+        } else {
+            sample.applyScenario(.responding)
+        }
+        return sample
     }
 }
 

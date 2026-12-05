@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 struct MacChatView: View {
     @Environment(AppModel.self) private var model
     @Environment(MacAppRouter.self) private var router
+    @Environment(MacCompanionPanelController.self) private var companion
+    @Environment(\.openWindow) private var openWindow
     @SceneStorage("mac.showsInspector") private var showsInspector = false
     @State private var renaming: Conversation?
     @State private var newTitle = ""
@@ -109,6 +111,18 @@ struct MacChatView: View {
                     Label("对话", systemImage: "ellipsis.circle")
                 }
             }
+            Button(companion.isVisible ? "隐藏桌面伴侣" : "桌面伴侣", systemImage: "macwindow.on.rectangle") {
+                companion.configure(
+                    themeID: model.prefs.themeID,
+                    appearance: model.prefs.appearance,
+                    accentPreference: model.prefs.accentPreference
+                ) {
+                    openWindow(id: "main")
+                    NSApp.activate()
+                }
+                companion.toggle()
+            }
+            .help("显示或隐藏非抢焦桌面伴侣浮条 (⇧⌘L)")
             Button("对话详情", systemImage: "sidebar.right") { showsInspector.toggle() }
         }
     }

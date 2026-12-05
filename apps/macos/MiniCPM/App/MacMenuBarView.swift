@@ -6,6 +6,7 @@ import SwiftUI
 /// Window-style menu bar popover showing active model telemetry, memory breakdown, and quick lifecycle actions.
 struct MacMenuBarView: View {
     @Environment(AppModel.self) private var model
+    @Environment(MacCompanionPanelController.self) private var companion
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
@@ -44,6 +45,17 @@ struct MacMenuBarView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 2) {
+                menuButton(companion.isVisible ? "隐藏桌面伴侣" : "显示桌面伴侣", systemImage: "macwindow.on.rectangle") {
+                    companion.configure(
+                        themeID: model.prefs.themeID,
+                        appearance: model.prefs.appearance,
+                        accentPreference: model.prefs.accentPreference
+                    ) {
+                        openWindow(id: "main")
+                        NSApp.activate()
+                    }
+                    companion.toggle()
+                }
                 menuButton("打开 MiniCPM", systemImage: "macwindow") {
                     openWindow(id: "main")
                     NSApp.activate()
