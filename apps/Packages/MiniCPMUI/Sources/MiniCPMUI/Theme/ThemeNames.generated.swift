@@ -3,7 +3,7 @@ import Foundation
 import MiniCPMCore
 
 extension Theme {
-    /// Literal keys, so Xcode extracts them into MiniCPMUI's Localizable.xcstrings. An unknown ID shows the default theme's name.
+    /// Literal keys, so Xcode extracts them into Localizable.xcstrings. An unknown ID shows the default theme's name.
     public var name: LocalizedStringResource {
         switch id {
         case "plain": LocalizedStringResource("theme.plain", defaultValue: "素", bundle: .atURL(Bundle.module.bundleURL), comment: "Theme name. English: Plain. 系统中性色，青瓷作模型色。最接近原生")

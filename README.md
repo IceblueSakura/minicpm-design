@@ -1,11 +1,12 @@
 # MiniCPM 设计
 
-从 OpenBMB 社区出发，以跨端应用展示并推进以 LES 为主的端侧推理效能。仓库承载当前阶段的 UI/UX 原型、设计文档、多套主题 token 与 [`apps/`](apps/) 中的初版客户端。
+从 OpenBMB 社区出发，以端侧个人助手展示并推进以 LES 等专有机制为主的端侧推理效能。本仓库定位为**共享的设计规范、交互原型与多套主题 Token 权威源**，同时保留早期多端客户端草案（[`apps/`](apps/)）与独立后端调研（[`backend/`](backend/README.md)）。
 
-核心目标是证明并提升 OpenBMB 的端侧技术能力，以隐私优先的真实场景承载这些能力，兼顾效能、技术成果与可维护性。工作区采用**“UI/UX 主线 + Backend 独立实验”双轨解耦**（详见 [产品与原则](docs/01-product.md#双轨分工与项目路线)）：
+核心目标是证明并提升 OpenBMB 的端侧技术能力，以隐私优先的真实日常场景承载这些能力，兼顾效能、技术成果与可维护性。当前工作按 **“设计规范独立主导 + 聚焦 macOS 桌面端 + 多仓库解耦演进”** 推进（详见 [产品与原则](docs/01-product.md#聚焦范围设计主导与多仓演进路线)）：
 
-- **UI/UX 与客户端主线（当前重心）：** 仅推进 **macOS、iOS App**，按全球 App Store 上架要求规划（暂不含中国大陆）；Android、Windows、Linux、Web 暂停（见 [WebGPU 调研评估](backend/webgpu-browser-assessment.md)），[`index.html`](index.html) 原型继续用于验证交互与状态。
-- **Backend 调研与实验轨道（独立隔离）：** 推理架构对比、Core AI 转换与 LES 判别实验集中于 [`backend/`](backend/README.md)，选型定案前不侵入主设计文档与客户端接口。
+- **设计权威源（本仓 `minicpm-design`）：** 定义完整产品体验、状态不变式、视觉语言与 Token 校验源，**不被同步开发中的推理引擎某一时刻的阶段性实现限制住**；待 macOS 真机渲染确认设计风格后，活跃 macOS 工程将迁出至独立产品仓，本仓回归纯粹的规范、原型与 Token 源（不再维护跨端 Swift 包）。
+- **macOS 桌面个人助手（即将拆出独立仓 `minicpm-macos`）：** 聚焦 macOS 桌面端（iOS 已有其他团队独立开发；Android、Windows、Linux 与 Web 继续暂停），采用 **「原生 Liquid Glass 非抢焦伴侣浮条 + 菜单栏常驻 + 主对话工作窗」** 三层形态，统一覆盖实时语音、看屏幕、看摄像头、识图与零碎对话/文档处理，并按真实能力交集渐进点亮；仅以单个 Git Submodule 钉死 `omni-duplex`，仓内按 SwiftPM 拆为 4 个本地包以支撑单人长期可维护与并行开发。
+- **同步演进的推理引擎与调研轨道：** `omni-duplex` 在独立仓库同步推进，客户端通过最外层薄适配层对接；架构对比、Core AI 转换与 LES 判别实验继续集中于 [`backend/`](backend/README.md)。
 
 文案仍是草案；客户端若装到个人设备测试，仅使用免费个人签名，不使用付费账号与 TestFlight，详见 [隐私与合规](docs/04-privacy.md#个人设备测试)。
 
@@ -15,15 +16,14 @@
 |---|---|
 | 操作原型 | [`index.html`](index.html) |
 | 一次看完所有状态 | [`states.html`](states.html) |
-| 理解产品定位、原则与双轨路线 | [产品与原则](docs/01-product.md) |
+| 理解产品定位、原则与多仓路线 | [产品与原则](docs/01-product.md) |
+| 了解 macOS 三层桌面形态与四层测量 | [信息架构与交互流程](docs/02-structure.md) |
 | 核对状态机、恢复与 TLA+ 安全不变式 | [状态规则与不变式](docs/03-state-spec.md) |
+| 查看视觉风格与伴侣浮条规范 | [设计语言、主题与组件](docs/05-design-system.md) 与 [效果图走查清单](docs/assets/style/README.md) |
 | 改颜色或主题 | [`tokens/`](tokens/)、[`tokens/themes/`](tokens/themes/)，然后运行 `node tools/tokens.mjs` |
-| 交给开发 | [平台落地](docs/07-platforms.md#开发交接方式) |
+| 了解多仓拆分、Submodule 与抽象契约 | [客户端架构](docs/08-client-architecture.md) |
 | 看合规和上架要求 | [隐私与合规](docs/04-privacy.md#开发期合规与发布约束) |
 | 对照上游客户端代码 | [`refs/`](refs/README.md) |
-| 运行 Web 客户端（暂停） | [`apps/web`](apps/web/README.md) |
-| 在 Mac 上继续 iOS 客户端 | [`apps/ios`](apps/ios/README.md) |
-| 接入模型与系统接口 | [客户端架构](docs/08-client-architecture.md#模型与系统接口契约) |
 | 查看独立后端调研与实验 | [`backend/`](backend/README.md) |
 
 用浏览器直接打开 HTML 文件即可交互，不需要服务器。
@@ -32,15 +32,15 @@
 
 | 文档 | 内容 |
 |---|---|
-| [01 产品与原则](docs/01-product.md) | 使命、用户、八条原则、取舍、双轨路线与交付阶段 |
-| [02 信息架构与交互流程](docs/02-structure.md) | 对象模型、两种形态、根页面、运行参数与测量、主要流程 |
+| [01 产品与原则](docs/01-product.md) | 使命、用户、八条原则、取舍、聚焦范围与多仓演进路线 |
+| [02 信息架构与交互流程](docs/02-structure.md) | 对象模型、macOS 桌面三层协同形态、主对话区与控制条、四层测量与主要流程 |
 | [03 状态规则与不变式](docs/03-state-spec.md) | 状态机、恢复规则、安全不变式（TLA+ 验证依据）、横幅优先级 |
-| [04 隐私与合规](docs/04-privacy.md) | 承诺与信号、备份导出、在线备用同意、开发期合规与上架边界 |
-| [05 设计语言、主题与组件](docs/05-design-system.md) | 三层分工、角色色、Apple“纸与器”6 主题、双轨波形、组件清单 |
+| [04 隐私与合规](docs/04-privacy.md) | 承诺与信号、双轨通话留存与临时零落盘、备份导出、在线备用同意与发布约束 |
+| [05 设计语言、主题与组件](docs/05-design-system.md) | 三层分工、角色色、Apple“纸与器”6 主题、桌面伴侣浮条规则、双轨波形与组件清单 |
 | [06 文案与多语言](docs/06-copy-i18n.md) | 文案原则、技术词位置、四语术语表、合规句式、字符串组织 |
-| [07 平台落地](docs/07-platforms.md) | macOS/iOS 控件映射（含暂停平台参考）、系统入口、下载内存与交接 |
-| [08 客户端架构](docs/08-client-architecture.md) | `apps/` 三层结构、规则层同步、`Engine`/`Services` 契约与模拟实现 |
-| [09 实时会话（下阶段预留）](docs/09-live-session.md) | 下阶段全能与实时会话：四轴状态机、不变式、降级阶梯、平台差异 |
+| [07 平台落地](docs/07-platforms.md) | macOS 桌面个人助手原生承载（含跨端参考）、系统入口、资源差异与交接 |
+| [08 客户端架构](docs/08-client-architecture.md) | 3 仓 + 1 Submodule + 4 SwiftPM 包拆分拓扑、抽象引擎/媒体契约与现存草案说明 |
+| [09 全双工实时会话](docs/09-live-session.md) | 四轴状态机、`L1–L5` 不变式、伴侣浮条协同、通道控制、降载阶梯与抽象引擎期望 |
 
 ## 原型与校验
 
@@ -65,6 +65,6 @@
 | `tokens/` | 颜色、尺寸、动效、实时常量与 6 套主题 |
 | `tools/` | `tokens.mjs`（校验并同步 token）、`check-flows.mjs`（原型流回归） |
 | `docs/` | 设计文档（9 篇）与效果图说明（`docs/assets/style/`） |
-| `apps/` | 真实客户端（`ios`、规划中 `macos`、暂停中 `web`） |
+| `apps/` | 拆仓前早期客户端初版（`macos` 用于真机视觉走查与精选迁出，`ios`/`web`/`Packages` 归档参考） |
 | `backend/` | 独立后端调研、架构对比与实验脚本（见 [`backend/README.md`](backend/README.md)） |
 | `refs/` | 上游参考仓库（只读 submodule），说明见 [`refs/README.md`](refs/README.md) |

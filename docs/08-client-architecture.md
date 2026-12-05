@@ -1,85 +1,117 @@
 # 客户端架构
 
-本文说明真实客户端（[`apps/`](../apps/)）的代码分层与共用接口契约。产品规则、状态机与安全不变式以 [状态规则与不变式](03-state-spec.md) 和 [隐私与合规](04-privacy.md) 为准。
+本文定义 MiniCPM macOS 桌面客户端拆分后的**多仓库拓扑、仓内模块分层与抽象接口契约**。产品规则、状态机与安全不变式以 [状态规则与不变式](03-state-spec.md)、[隐私与合规](04-privacy.md) 及 [全双工实时会话](09-live-session.md) 为准。
 
-现阶段为第一阶段初版客户端：界面、状态机与产品规则均为真实实现，模型推理、下载与外部系统服务由模拟实现驱动。**注意**：当前 `Engine` 与 `ModelStore` 契约仅覆盖文字与单图问答，尚未包含 LES 专家调度与完整测量字段，在 `backend/` 路线定案前不预先扩建通用后端框架，选型确定后再按实证需求演进接口。
+> **架构核心原则**：面向单人主力维护与多分支/多 Agent 并行开发，采用 **「3 个独立仓库 + 1 个活跃 Git Submodule + macOS 仓内 4 个 SwiftPM 本地包」** 的边界划分——跨异构工具链与独立演进节奏切仓库/Submodule，仓内 Swift 组件靠 SwiftPM 编译期边界 + `git worktree` 并行，避免高频改接口时的 submodule 指针漂移。iOS 已有其他团队独立开发，本架构不再为 iOS 维护跨端 Swift 包。
 
-## 仓库结构与三层分层
+## 多仓库拆分拓扑（视觉定稿后落地）
 
-| 路径 | 内容 |
-|---|---|
-| [`index.html`](../index.html)、[`docs/`](../docs/)、[`tokens/`](../tokens/) | 设计原型与唯一规格源 |
-| [`apps/MiniCPM.xcworkspace`](../apps/MiniCPM.xcworkspace) | 统一组织 macOS、iOS 工程与 `apps/Packages/` 共用 SwiftPM 包 |
-| [`apps/ios/`](../apps/ios/README.md) | 真实 iOS 客户端薄壳（SwiftUI，最低 iOS 27，仅 macOS 构建）；组合 `MiniCPMUI` 组件，带 `.sensoryFeedback` 触感反馈与紧凑宽度工具栏收口 |
-| [`apps/macos/`](../apps/macos/README.md) | 独立 macOS 客户端（SwiftUI + `NSViewRepresentable`，最低 macOS 27）；单主窗 `Window`、`@SceneStorage`、`.window` 菜单栏面板、固定侧栏独立 `Settings`、Dock 拖放、`MacComposerTextView` |
-| [`apps/Packages/MiniCPMUI/`](../apps/Packages/MiniCPMUI/) | 7 个垂直域共享 UI 包：`Foundation`（Metrics/Actions/Attachments/Speech/Fonts/Adaptive）、`Brand`、`ConversationKit`、`ResourceKit`、`ModelSwitchKit`、`MetricsKit`、`SettingsKit`、`OnboardingKit`，以及 `#if DEBUG` `Previews/`（`-gallery` 陈列台）与 `MiniCPMUI` 共享 `Colors.xcassets` / `Localizable.xcstrings`（`Bundle.module`）。严格无壳，不含 sheet/popover/inspector/`NavigationStack` |
-| [`apps/web/`](../apps/web/README.md) | Web 客户端初版骨架（Vite、React、TypeScript；当前暂停演进） |
-| [`tools/tokens.mjs`](../tools/tokens.mjs) | 校验全主题对比度与色相规则，通过后同步到原型与 `apps/` |
+```mermaid
+flowchart TB
+    subgraph R1["仓 1：minicpm-design（本仓：设计权威源）"]
+        D["docs/ · index.html · states.html\ntokens/*.json · tools/tokens.mjs\ndocs/assets/style/ · backend/ · refs/"]
+    end
 
-各端采用完全对称的三层结构，便于规则逐条对照：
+    subgraph R2["仓 2：omni-duplex（同步开发的独立引擎仓）"]
+        E["原生推理核心 · 形式化验证 · 沙盒 Helper\nSwift 宿主通信层（OmniSessionHost）"]
+    end
+
+    subgraph R3["仓 3：minicpm-macos（独立 macOS 桌面个人助手仓）"]
+        SUB["git submodule: vendor/omni-duplex\n（唯一活跃 submodule，锁死协议与 Helper 打包脚本）"]
+        P1["Packages/MiniCPMDesign\n纯视觉地基：主题 Colors · ThemeEnvironment\nBrandMark · 双轨波形常量 · L10n"]
+        P2["Packages/MiniCPMDuplexCore（纯 Swift · swift test）\n会话容器 · I1-I10 / L1-L5 · 抽象引擎/媒体协议 + Fake"]
+        P3["Packages/MiniCPMMacMedia（纯 macOS 硬件层）\nAudioHost AEC/路由/双轨录播 · ScreenCaptureKit · 相机\n（自带独立 CLI 硬件探针）"]
+        P4["Packages/MiniCPMDuplexUI（纯 SwiftUI 组件层）\n伴侣 HUD · 双轨波形 · 主窗/回放/四层测量 · 陈列台"]
+        APP["App/MiniCPM.xcodeproj（薄装配层）\nWindow · 非抢焦 NSPanel · MenuBarExtra · Settings\nOmniDuplexAdapter（最外层引擎适配）· 签名打包"]
+
+        P1 --> P4
+        P2 --> P4
+        P2 --> P3
+        P1 --> APP
+        P2 --> APP
+        P3 --> APP
+        P4 --> APP
+        SUB --> APP
+    end
+
+    R1 -. "显式单向 sync-tokens 脚本\n（不挂含 73MB refs/ 的整仓 submodule）" .-> P1
+    R2 == "git submodule（版本 SHA 钉死）" ==> SUB
+```
+
+| 仓库 / 模块 | 职责与隔离边界 | 并行开发与验证手段 |
+|---|---|---|
+| **`minicpm-design`（本仓）** | 共享设计规范、交互原型、`tokens/*.json` 校验源、真机效果图基线、`backend/` 实验与 `refs/` 只读参考仓。视觉确认拆仓后，原 `apps/` 早期草案代码仅作归档参考。 | `node tools/tokens.mjs`、`node tools/check-flows.mjs` |
+| **`omni-duplex`** | 同步演进的 C++/Metal/TLA+ 推理内核、沙盒 Helper 与 Swift 通信包。 | 独立 CTest / TLA+ / 性能基准；阶段稳定后由 `minicpm-macos` 显式 bump submodule SHA |
+| **`minicpm-macos` 仓内 `MiniCPMDesign`** | 纯视觉与本地化基础：6 主题资产、纸与器环境、10 线品牌标、波形常量。由 `sync-tokens` 单向同步自 `minicpm-design`，极少变动。 | 变更低频；与设计仓保持单向一致 |
+| **`minicpm-macos` 仓内 `MiniCPMDuplexCore`** | **无 SwiftUI、无硬件、无 `OmniSessionHost` 依赖**的纯 Swift 规则层：承载 `I1–I10` / `L1–L5`、对话与历史容器、三类生效边界参数、四层测量模型，定义抽象 `AssistantRuntime` / `MediaHost` 协议及 Fake 实现。 | `swift test` 秒级回归，完全不依赖声卡与模型权重 |
+| **`minicpm-macos` 仓内 `MiniCPMMacMedia`** | **纯 macOS 硬件媒体宿主**（不依赖 UI 与引擎）：`AVAudioEngine` + `VoiceProcessingIO` AEC、`L1` 采集态真相、`L3` 路由监听、普通会话双轨录播（`I9`）、临时对话物理旁路写入器（`I5`），以及后续 `ScreenCaptureKit` 看屏幕与摄像头采集。 | 自带独立 CLI 硬件探针验证外放 AEC、拔耳机与录播 |
+| **`minicpm-macos` 仓内 `MiniCPMDuplexUI`** | **纯 SwiftUI 视图组件**（不依赖硬件与引擎）：伴侣浮条 HUD、双轨波形、实时控制条、主窗对话/文档/回放区、四层测量检查器、设置与组件陈列台。 | 接 Fake 宿主开 SwiftUI Preview / 陈列台独立打磨视觉 |
+| **`minicpm-macos` 仓内 `MiniCPM.app`** | 薄桌面外壳装配：`Window`、非抢焦 `NSPanel`、MenuBarExtra、`Settings`、快捷键、Dock 拖放；唯一同时引用 `vendor/omni-duplex` 的位置，通过 **`OmniDuplexAdapter`** 将具体引擎映射为抽象协议，负责沙盒签名打包。 | `xcodebuild analyze` 与 Finder 签名 `.app` 端到端验收 |
+
+### 历史草案代码迁移与原生构建策略
+
+- **精选迁移 + 洁净重建**：迁入 `minicpm-macos` 时，仅精选复用本仓 `apps/macos/` 与 `apps/Packages/` 中稳定的桌面外壳、主题环境、Markdown/代码块渲染、资源条与设置骨架，**彻底剥离全部 `#if os(iOS)` 条件编译**；核心状态机以全新 `MiniCPMDuplexCore` 洁净实现；早期单工 `AppModel`/`StubEngine` 与 `apps/ios`、`apps/web` 留在 `minicpm-design` 归档参考。
+- **双模式轻量构建（针对 `vendor/omni-duplex`）**：`vendor/omni-duplex` 钉死 `OmniSessionHost` Swift API、Helper entitlements 与 staging 脚本；签名打包脚本默认支持直接传入本机外部已编译的 `omni-duplex-helper` 路径，或按需传入上游源码路径从 submodule 编译，默认预置参考音色随 `minicpm-macos` 仓固定管理，避免多 `git worktree` 重复编译重型 C++/Metal 目录。
+
+## 抽象接口契约（与具体推理引擎解耦）
+
+为避免同步开发中的底层引擎演进反向牵制客户端核心与 UI，`MiniCPMDuplexCore` 只依赖抽象协议与能力集合（`RuntimeCapabilities`）；任何功能入口严格按 **`模型支持 ∩ 运行时能力 ∩ 平台验证`** 交集开放，**故障绝不静默切换运行位置（`I2`）**。
 
 ```mermaid
 flowchart TD
-  UI[界面层：SwiftUI 或 React] --> Store[规则层：AppModel 或 AppStore]
-  Store --> Engine[Engine：设备探测、载入、图片预处理、流式生成]
-  Store --> Models[ModelStore：目录、下载、移除]
-  Store --> Persist[Persistence：本机快照与恢复]
-  Store --> Services[Services：搜索、系统动作、备份、导出导入、应用锁、设备状态]
-  Engine -.模拟实现.-> Stub[StubEngine]
-  Models -.模拟实现.-> Stub2[StubModelStore]
+  UI["MiniCPMDuplexUI + 桌面外壳\n伴侣 HUD · 菜单栏 · 主对话窗 · 检查器"] --> Core["MiniCPMDuplexCore\nI1-I10 / L1-L5 · 会话容器 · 能力门控 · 四层测量"]
+  Core --> MediaProto["协议：MediaHost"]
+  Core --> RuntimeProto["协议：AssistantRuntime\nLiveSessionTransport + TurnBasedTransport"]
+  Core --> Persist["Persistence & I9 附件/双轨归档"]
+  Core --> Services["Services（系统能力 / 备份 / 锁 / 设备状态）"]
+  MediaProto -.实现.-> MacMedia["MiniCPMMacMedia\nAVAudioEngine + VoiceProcessingIO · 路由 L3\nScreenCaptureKit · 相机 · 双轨录播（I5 旁路）"]
+  RuntimeProto -.最外层薄适配.-> Adapter["OmniDuplexAdapter（App 层）\n沙盒 Helper 监管 · 故障 SIGKILL/reaped 隔离"]
+  Adapter --> Engine["vendor/omni-duplex（同步演进）\n纯内存多模态引擎 · 默认零落盘"]
+  RuntimeProto -.可选扩展/远端/其他后端.-> OtherEngine["其他本地或在线备用后端"]
 ```
 
-**规则层与界面框架解耦**：Apple 端规则层在 [`apps/Packages/MiniCPMCore/`](../apps/Packages/MiniCPMCore/)（已声明支持 iOS 27 与 macOS 27，不依赖 SwiftUI，用 `swift test` 运行 15 套 77 项测试及 TLA+ 回归）；Web 规则层在 [`apps/web/src/core/`](../apps/web/src/core/)。Apple 端共享文案与组件在 `MiniCPMUI`（`MiniCPMCopy`、`MiniCPMCopy+Resources` 与 `Resources/Localizable.xcstrings`，显式绑定 `Bundle.module`），iOS 与 macOS 各用 `typealias Copy = MiniCPMCopy` 并只在各自 App 保留平台外壳与权限文案（`InfoPlist.xcstrings`），Rules 层只输出类型化状态。`MiniCPMUI` 之上，iOS 和 macOS 各自组装平台外壳，同一条规则两端对照实现。
+### 1. 媒体宿主契约（`MediaHost` —— 硬件真相唯一所有者）
 
-## 阶段范围与数据兼容
+1. **硬件采集与隐私真相（`L1`）**：独占麦克风、扬声器、摄像头与屏幕采集句柄；朱砂采集信号只能由实际处于活跃状态的硬件/屏幕采集管线驱动，绝不由引擎状态代报。
+2. **音频处理与路由（`L3`）**：通过 `AVAudioEngine` + `VoiceProcessingIO` 提供外放 AEC、打断时本地播放环瞬时清空、12 Hz 双轨实时电平流，以及输出路由监听（耳机/私密设备切外放立即暂停，反方向不暂停）。
+3. **普通会话双轨留存 vs 临时对话旁路（`I9` / `I5`）**：普通实时会话按统一时间轴录制用户与模型已播双轨音频并交由持久化层按 `I9` 归档与 7 秒撤销清理；临时对话（`I5`）在物理层完全不创建任何录音文件句柄。
+4. **视觉与屏幕采集边界**：严格区分“本地取景预览”与“实际向引擎送入图像帧”，仅在真正送帧时激活画面采集态。
 
-第一阶段仅实现看图模型、文字对话、图片/文件附件与拍照提问；实时会话、语音回复与全能模型入口按能力隐藏，不显示“即将推出”。
+### 2. 运行时与推理引擎契约（`AssistantRuntime`）
 
-数据结构已为下阶段预留扩展性：每条模型回答记录生成它的模型名；对话条目使用可扩展联合类型，读取历史遇到未知条目类型时直接跳过而不报错。
+由最外层适配器（如 `OmniDuplexAdapter`）实现，向上层暴露三组正交能力：
 
-## 模型与系统接口契约
+1. **能力声明与模型生命周期（`ModelBundleLifecycle`）**：
+   - 声明当前已验证的能力交集（纯语音实时 / 静态帧 / 实时视觉 / 自动插话与回滚 / 音色切换 / 单工文字与文档等）；
+   - 分离**权重常驻加载**与**单次会话创建**（结束会话仅清理上下文，不重载大权重；支持本地安全书签只读目录导入校验、分阶段加载进度、按需/空闲卸载释放内存）；
+   - 沙盒 Helper 监管：看门狗检测悬停或崩溃（`Quarantined`）时先强杀并等待 `reaped` 彻底回收，再通知规则层回到未就绪态等待用户重试，同时分列上报 App 与子进程的 `phys_footprint`。
+2. **全双工实时传输（`LiveSessionTransport`）**：
+   - 上行控制：带背压许可的媒体单元投递（音频 PCM + 可选图像帧 + 可选文本注入）、打断当前代次、持续强制聆听（先听我说）、热更新运行期参数、排空挂起（`suspend`，保留上下文）、人工恢复（`resume`，`L2`）、冲刷尾音结束（`finish`）与强制中止（`abort`），以及支持自动插话时的播放前沿确认；
+   - 下行事件：阶段进度、决策与模型文本流、独立内存音频帧、上下文水位与滑窗淘汰计数、各阶段实测耗时（缺失省略，不填 `0`）、挂起/恢复/关闭汇总与故障通知；
+   - **引擎纯内存约束**：不显式开启调试开关时，引擎与子进程默认零落盘、不写含正文日志。
+3. **单工多轮与图文/文档传输（`TurnBasedTransport`）**：
+   - 同权重底座或独立后端共用的流式生成接口（文本、单图/多图、文档附件、记忆/联网询问/系统动作卡片、支持取消并保留已出文字）；
+   - 与实时会话互斥租用计算槽位（遵守 `I4` 排空栅栏：等待在途任务归零后才允许切换会话形态或切换模型）；
+   - 本机引擎与在线备用实现同一抽象接口，**绝不在失败时静默切换运行位置（`I2`）**。
 
-### 1. 推理与模型管理（`Engine` & `ModelStore`）
+### 3. 系统服务与备份数据隔离（`AppServices`）
 
-Apple 端定义在 [`MiniCPMCore/Engine.swift`](../apps/Packages/MiniCPMCore/Sources/MiniCPMCore/Engine.swift)，Web 定义在 [`apps/web/src/engine/types.ts`](../apps/web/src/engine/types.ts)。本机与在线备用是同一个 `Engine` 接口的两个实例，**规则层只响应用户手动切换，绝不在失败时自动切换**。
-
-| 接口 | 方法 | 契约说明 |
-|---|---|---|
-| `Engine` | `probe()` | 检测本机运行能力、内存与可用空间（读不到返回空而非 `0`，iOS 额外返回 `isResponding`）；目前尚不承担逐 token 性能跟踪 |
-| `Engine` | `load(optionId)` | 载入已下载模型；一次仅一个，内存不足抛 `outOfMemory` 由规则层回退 |
-| `Engine` | `unload()` | 释放当前模型内存（切换或空闲释放时调用） |
-| `Engine` | `prepareImage(file)` | 图片加入草稿即启动预处理，返回不透明句柄；预处理失败禁止跳过图片生成 |
-| `Engine` | `generate(request)` | 流式生成，产出 `text`、`memory`、`askSearch`、`action`、`cut`、`done`；支持取消并保留已出文字 |
-| `Engine` | `drain()` | 等待在途 `generate()` 生产者任务彻底退出后，再允许 `unload()`、`load()` 或下一次生成（提供默认空实现） |
-| `ModelStore` | `catalog(device)` | 读取硬件配置后列出可选下载项 |
-| `ModelStore` | `installed()` | 返回已下载选项 ID（每个型号最多保留一种规格） |
-| `ModelStore` | `download(optionId)` | 产出状态流（`running/paused/waitingForWiFi/failed/verifying/badFile/finished`）与控制句柄 |
-| `ModelStore` | `remove(optionId)` | 删除本地模型文件 |
-
-- **`GenerateRequest`**：含 `modelId`、`system`、`messages`（完整历史由引擎按上限截断）、`params`、`thinking`、`highDetail`、`canRemember`。
-- **`done` 与测量扩展**：目前只回传 `tokensPerSecond` 与 `seconds`；运行详情所需的首字用时、内存峰值与 LES 测量字段待后端路线确认后补充。
-- **`EngineError`**：收敛为 `unavailable`、`outOfMemory`、`network`、`notInstalled`，界面文案由规则层映射。
-
-### 2. 系统服务与备份数据隔离（`Services`）
-
-iOS 已将外部与系统能力收进 [`MiniCPMCore/Services.swift`](../apps/Packages/MiniCPMCore/Sources/MiniCPMCore/Services.swift) 的 `AppServices` 协议集合，未接入实现抛 `notConnected`，界面提示“这项还没接入”且不修改状态：
+外部与系统能力收口为协议集合，未接入实现抛 `notConnected`，界面提示“这项还没接入”且不修改状态：
 - `SearchService`（用户确认后发请求并写联网记录）
 - `SystemActionService`（定时通知与写备忘录）
 - `BackupService`（iCloud 备份、恢复与删云）
 - `ArchiveService`（导出与导入）
 - `AppLockService`（打开时验证）
-- `DeviceConditionService`（录屏与发热监听）
+- `DeviceConditionService`（录屏、发热与电量监听）
 
-**备份内容隔离约定**：本机持久化的 `Snapshot` 包含可恢复的普通草稿，但 `BackupService` 不接收 `Snapshot`；上传与恢复统一使用 `BackupContents`（仅非临时非空对话与记忆），引用附件由服务迁移并在恢复返回前准备好，草稿、偏好与令牌绝不进备份，且真实上传必须响应任务取消。
+**备份内容隔离约定（`I10`）**：本机持久化的 `Snapshot` 包含可恢复的普通草稿，但 `BackupService` 仅接收 `BackupContents`（非临时非空对话、记忆及引用附件），草稿、偏好、模型权重与访问令牌绝不进备份，且真实上传必须响应取消。
 
-## 模拟实现与接入指引
+## 本仓现有 `apps/` 快照说明（拆仓前基线）
 
-- **模拟实现**：`StubEngine` 与 `StubModelStore` 复现载入等待、流式输出、取消、内存不足与断连，并通过特定消息前缀（“记住……”“查一下……”“每天……提醒我……”）触发对应卡片。
-- **Apple 端接入**：选定计算后端后再实现 `Engine`、`ModelStore` 与 `AppServices` 各协议并传入 `AppModel`（`refs/minicpm-v-apps` 中的 `MTMDWrapper` 仅作社区实现参考，不锁定技术路线）。启动参数与模拟器验证见 [`apps/ios/README.md`](../apps/ios/README.md)。
-- **Web 端接入（当前暂停）**：`Engine` / `ModelStore` 只传可序列化数据与 `AbortSignal` 以便放入 Worker；模型存 OPFS 并申请持久化存储；多线程 WebAssembly 需 COOP/COEP 响应头（GitHub Pages 默认不支持 **[待实测]**）。
+当前仓库内保留的 `apps/` 目录属于早期统一草案初版，用作阶段 2 真机视觉走查和阶段 3 精选迁出的来源：
 
-## 第一阶段尚待移植到客户端的功能
-
-- **两客户端均待补**：主题视觉接入、测量行与运行详情真实接入、对照原图、回答产物与思考折叠、崩溃报告询问，以及 [隐私与合规](04-privacy.md) 中的 P0/P1 合规预留项。
-- **iOS 待补项**：见 [`apps/ios/README.md`](../apps/ios/README.md#现在没有的)。
-- **Web 暂缓项**：PWA 离线缓存、四语抽取与系统服务接口（随 Web 轨道恢复再同步）。
+| 路径 | 拆仓前状态 | 后续去向 |
+|---|---|---|
+| [`apps/macos/`](../apps/macos/README.md) | 早期 macOS 桌面外壳原型 + 临时 `#if OMNI_DUPLEX` 沙盒导入试验页 | 阶段 2 用于真机视觉走查；阶段 3 精选迁入独立 `minicpm-macos` 仓 |
+| [`apps/Packages/MiniCPMCore/`](../apps/Packages/MiniCPMCore/) 与 [`MiniCPMUI/`](../apps/Packages/MiniCPMUI/) | 早期双端共享包（含 6 主题环境、Markdown、单工规则与测试） | 精选桌面可复用部分迁入 `minicpm-macos`，原包留在草案仓归档 |
+| [`apps/ios/`](../apps/ios/README.md) 与 [`apps/web/`](../apps/web/README.md) | 早期 iOS 初版与暂停中的 Web 骨架 | 留在 `minicpm-design` 归档参考（iOS 由其他团队独立推进，Web 继续暂停） |

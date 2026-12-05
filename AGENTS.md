@@ -1,14 +1,15 @@
 # MiniCPM Design
 
-Design source for the MiniCPM client: a single-file web prototype, design docs in Chinese, and design tokens. UI/UX scope covers iOS, Android, macOS, Windows, Linux and Web; Windows and Linux currently use Web delivery. Native clients use platform controls. First client implementations live in `apps/`.
+Shared design specification, interactive single-file web prototype, design docs in Chinese, and design tokens for MiniCPM. Early client drafts live in `apps/` while active macOS product development prepares to split into a standalone repository.
 
-Project goal: demonstrate and advance OpenBMB's LES-led on-device inference across platforms, embracing useful new technology. Privacy-first scenarios make that capability useful. Evaluate performance, research contribution and maintainability rather than optimizing primarily for the fastest release.
+Project goal: demonstrate and advance OpenBMB's on-device inference (including LES and full-duplex Omni capabilities) through privacy-first everyday tasks, evaluating performance, research contribution, and maintainability rather than optimizing primarily for the fastest release.
 
-Current stage: UI/UX draft and client implementations; no real inference backend has been selected or integrated. Work runs on two decoupled tracks (see `docs/01-product.md#双轨分工与项目路线`):
-- **UI/UX & Client Track (current workspace focus):** the macOS and iOS apps only, planned to pass App Store review. Android, Windows, Linux and Web are paused: keep their existing design and code, but do not update them alongside new work.
-- **Backend Research & Experiment Track (isolated in `backend/`):** comparing C++ LES, hybrid Apple acceleration and Core AI via discriminating experiments before any `Engine` integration. Global App Store release (excluding mainland China initially) remains the first release target once both tracks converge.
+Current stage and repository direction (see `docs/01-product.md#聚焦范围设计主导与多仓演进路线` and `docs/08-client-architecture.md`):
+- **Design-led specification (`minicpm-design`, this repo):** Remains the shared authority for product semantics, interaction prototype (`index.html`), safety invariants (`I1–I10`, `L1–L5`), DTCG tokens (`tokens/`), real-device style renders (`docs/assets/style/`), `backend/` research, and read-only `refs/`. **Design is driven by target product experience rather than constrained by the current snapshot of the concurrently evolving `omni-duplex` engine.**
+- **macOS desktop personal assistant (primary engineering focus, splitting to `minicpm-macos` after visual confirmation):** iOS is developed independently by another team (Android, Windows, Linux, and Web remain paused references). macOS targets a three-surface desktop personal assistant — **non-activating Liquid Glass companion HUD (`NSPanel`) + persistent `MenuBarExtra` + main conversation `Window`** — designed holistically for full-duplex voice, screen/camera vision, image recognition, and everyday text/document workflows, while gating live UI entries strictly by `model ∩ engine ∩ platform-verified`.
+- **Multi-repo & solo-maintainer split:** 3 independent repos (`minicpm-design`, `omni-duplex`, `minicpm-macos`); `minicpm-macos` pins only `vendor/omni-duplex` as its single active Git submodule (behind a thin outermost adapter), organizes internal Swift code into 4 local SwiftPM packages (`MiniCPMDesign`, `MiniCPMDuplexCore`, `MiniCPMMacMedia`, `MiniCPMDuplexUI`) + thin `MiniCPM.app`, and syncs validated tokens one-way from `minicpm-design`.
 
-Copy is not final, and the web prototype is the main UI test bed. A client install during development uses free signing on personal devices only. Paid enrollment, TestFlight, and submission wait until the first release. See `docs/04-privacy.md`.
+Copy is not final, and the web prototype plus macOS native renders are the UI test beds. Client installs during development use free signing on personal devices only; paid enrollment, TestFlight, and submission wait until the first release. See `docs/04-privacy.md`.
 
 Read `README.md` first, then `docs/01-product.md` and `docs/03-state-spec.md`. Do not reverse established product rules or invariants without the user.
 
@@ -32,12 +33,11 @@ Read `README.md` first, then `docs/01-product.md` and `docs/03-state-spec.md`. D
 
 ## Working in the clients
 
-- `apps/web` (Vite, React, TypeScript), `apps/ios` (SwiftUI, iOS 27) and the planned separate `apps/macos` (SwiftUI, macOS 27, sharing `MiniCPMCore`) follow `docs/08-client-architecture.md`. The prototype rules against frameworks and build steps do not apply here.
-- The prototype stays the spec. Behavior, states, invariants and copy come from it and `docs/` (`docs/03-state-spec.md` is the canonical state/invariant spec); a change of behavior lands in the design first or together.
-- First stage only: vision models and text. Live and omni entries stay hidden by model capability.
-- Rules live in the UI-free layer (`apps/web/src/core`, `MiniCPMCore`) and mirror each other. Change a rule on both sides.
-- `Engine` and `ModelStore` are the only seam for inference. Failures never switch the run location.
-- Web: `npm test`, `npm run build`, and render at 1440, 390 and 360 in light and dark. iOS builds only on macOS: `swift test` in the package and `xcodebuild analyze` for the app.
+- `apps/macos` (SwiftUI, macOS 27), `apps/ios` (SwiftUI, iOS 27), `apps/Packages/` and paused `apps/web` are the pre-split early drafts kept here while macOS visual style verification completes; target standalone architecture lives in `docs/08-client-architecture.md`. The prototype rules against frameworks and build steps do not apply to native clients.
+- `docs/` (`docs/03-state-spec.md` and `docs/09-live-session.md` for invariants) and the prototype stay the canonical spec; behavior changes land in the design first or together.
+- Hardware media I/O (`AVAudioEngine`/`VoiceProcessingIO` AEC, `L1` capture indicator truth, `L3` output-route pause, `ScreenCaptureKit`/camera capture, ordinary-session dual-track recording with `I9` undo/cleanup, and physical bypass on temporary chats `I5`) belongs exclusively to the App media layer. Local inference engines stay pure in-memory with zero default disk writes.
+- Core rules live in a UI-free, engine-agnostic Swift layer (`MiniCPMDuplexCore` in the standalone macOS repo; `MiniCPMCore` in the pre-split draft), talking to concrete runtimes (such as `vendor/omni-duplex`) only through an outermost adapter and capability intersection (`model ∩ engine ∩ platform-verified`). Failures never switch the run location (`I2`).
+- Native Apple builds run on macOS (`swift test` for pure-Swift packages and `xcodebuild analyze` for app targets). Do not maintain cross-platform `#if os(iOS)` code in the standalone macOS repo.
 
 ## Reference repos
 
