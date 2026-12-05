@@ -11,7 +11,7 @@
 | | macOS（当前自研聚焦） | iOS / iPadOS（其他团队参考） | Android（暂停） | Web（暂停） |
 |---|---|---|---|---|
 | UI 框架 | SwiftUI + AppKit（`NSPanel` / `NSTextView` 等） | SwiftUI | Jetpack Compose (M3) | React + 原型样式 |
-| 设计系统 | Liquid Glass（待真机确认“纸与器”） | Liquid Glass | Material 3 Expressive | 本项目设计 |
+| 设计系统 | Liquid Glass（“纸与器” 2026-12-05 真机确认） | Liquid Glass | Material 3 Expressive | 本项目设计 |
 | 桌面 / 窗口形态 | 伴侣浮条 HUD + 菜单栏 + 主对话窗（可缩窄适配紧凑） | iPhone / iPad 分屏 | 宽 < 600dp 或 ≥ 840dp | 宽 < 840px 或 ≥ 840px |
 | 这台设备 | 本机引擎（沙盒 Helper 隔离） | 本机引擎（进程内） | 本机引擎 | 浏览器（WebGPU） |
 
@@ -43,7 +43,7 @@
 | 移动网络与审核 | `allowsExpensiveNetworkAccess`；首次启动下载前披露大小与来源域名 | 超过 200MB 走确认；模型属于数据 **[推断]** | 不适用 |
 
 - **内存探测与签名限制**：iOS 申请 `increased-memory-limit` 后用 `os_proc_available_memory` 动态读取可用内存（不可缓存），免费个人签名下能否生效 **[待实测]**；免费团队下 7 天过期、无 TestFlight 与 iCloud 见 [隐私与合规](04-privacy.md#个人设备测试)。
-- **桌面与移动端的资源利用差异**：在 Apple M5（32 GiB）上实测 `MiniCPM-o 4.5 Q4_K_M` 稳态物理占用约 3.65 GiB（纯语音）至 4.88 GiB（含视觉）。桌面端（16–32+ GiB 统一内存）具备充裕空间支持常驻权重、沙盒 Helper 进程隔离与多模态并发，而 8 GB 移动设备需严格受限于进程内 Jetsam 边界与模块量化 **[待实测]**——这也是拆分独立 macOS 产品仓而非强行与移动端共用工程的核心工程依据。
+- **桌面与移动端的资源利用差异（16 GiB+ 基线与 32 GiB M5 基准）**：在 Apple M5（32 GiB）上实测 `MiniCPM-o 4.5 Q4_K_M` 稳态物理占用约 3.65 GiB（纯语音）至 4.88 GiB（含视觉）。macOS 主力面向 **16 GiB+ MacBook（安全推理预算约 9–10.5 GiB）与 32 GiB+ 进阶机型（安全预算约 21–24 GiB，以 32 GiB M5 为基准）**：16 GiB 默认单槽常驻（`I4` 排空卸载切模型）并配菜单栏一键释放内存；32 GiB+ 可运行 35B MoE 级多模态与超长上下文，并为未来受控只读常驻模型池预留条件；而 8 GB 移动设备需严格受限于进程内 Jetsam 边界与模块量化 **[待实测]**——这也是拆分独立 `minicpm-macos` 产品仓并围绕多模型分工演进的核心工程依据。
 
 ## 系统入口
 
@@ -72,7 +72,7 @@ iOS 与 macOS 采用应用自建 iCloud 备份（建议 CloudKit 私有数据库
 - **三层桌面承载**：
   - **桌面伴侣浮条（HUD）**：采用非抢焦置顶 `NSPanel`（`.nonactivatingPanel` + Liquid Glass 材质），闲置隐藏、按需唤出，通话中自动常驻并支持自由拖拽吸附屏幕边缘；全屏应用空间下平时退回菜单栏，活跃采集或主动全局快捷键呼出时允许临时跨全屏置顶（`.canJoinAllSpaces` / `.fullScreenAuxiliary` 切换时机需真机核验 **[待实测]**）；展开态按能力附带框选截屏与单行快捷输入。
   - **菜单栏面板（`MenuBarExtra(.window)`）**：关主窗后常驻，展示模型与实时状态、内存占用条、伴侣浮条开关与“释放模型内存”快捷动作；“开机自动启动”接入 `SMAppService` **[待实测]**。
-  - **主对话工作窗与设置窗**：单主窗 `Window`（`@SceneStorage` 记住侧栏与检查器开关）、`190pt` 固定侧栏独立 `Settings` 窗（`⌘,`）、`NSTextView` 桌面输入与 Dock/窗口拖放文档与图片、文字大小与强调色默认跟随系统。
+  - **主对话工作窗、精密仪器窗与设置窗**：单主窗 `Window`（`@SceneStorage` 记住侧栏与检查器开关）、`190pt` 固定侧栏独立 `Settings` 窗（`⌘,`）、`NSTextView` 桌面输入与 Dock/窗口拖放文档与图片；顶栏与输入框旁支持 `⌘K` 多模型快速切换（`MiniCPM5` / `MiniCPM-V` / `MiniCPM-o`，能力缺口一步切模型引导），右侧微距检查器（`⌘I`）与独立性能监测窗（`⌥⌘P`）采用原生 `Swift Charts` 呈现安静精密仪器级瀑布耗时、KV 槽位与 16G/32G 统一内存地图；文字大小与强调色默认跟随系统。当前专注本机推理，暂缓在线 API 接入。
 - **进程拓扑与硬件媒体宿主**：
   - 通过独立沙盒 Helper / XPC 包装原生推理引擎，隔离模型崩溃与 GPU 悬停（`Quarantined`），并分别观测主 App 与 Helper 的 `phys_footprint`。
   - App 平台层统一持有 `AVAudioEngine` + `VoiceProcessingIO`（AEC、系统路由监听 `L3`、采集灯真相 `L1`、普通会话双轨通话留存）、`ScreenCaptureKit` / `SCContentSharingPicker`（看屏幕，严格区分预览与送入帧 **[待实测]**）与 `AVCaptureSession`（摄像头）。
@@ -90,7 +90,7 @@ iOS 与 macOS 采用应用自建 iCloud 备份（建议 CloudKit 私有数据库
 ## 设置项平台差异、多语言与 Token
 
 - **平台特有设置**：界面语言（iOS / Android 跳系统 App 设置，macOS 系统设置，Web 应用内）；文字大小（iOS/Android 跟随系统不重复设，macOS/Web 应用内）；禁止截屏（Android `FLAG_SECURE`，iOS 改为录屏 `sceneCaptureState` 遮盖，Web 不适用）；打开时验证（`LAContext` / `BiometricPrompt`，Web 无）；开机启动（仅 macOS `SMAppService`）；仅 Wi-Fi 下载与触感（仅 iOS/Android）。
-- **多语言与 Token**：[`node tools/tokens.mjs`](../tools/tokens.mjs) 在本仓校验全主题对比度与 OKLCH 色相后，生成原型 CSS、Web 默认 `tokens.css` 与 Apple 主题资产（`Colors.xcassets`、`AccentColor.colorset`、`ThemeCatalog.generated.swift`、`ThemeNames.generated.swift`）。拆出独立 `minicpm-macos` 仓后，改为通过单向同步脚本把通过校验的 Token 资产导出/同步至独立仓的 `MiniCPMDesign` 包，不再跨仓直接写入；四语字符串由独立客户端使用原生 String Catalog（`Localizable.xcstrings` / `InfoPlist.xcstrings`）维护。
+- **多语言与 Token**：[`node tools/tokens.mjs`](../tools/tokens.mjs) 在本仓校验全主题对比度与 OKLCH 色相后，生成原型 CSS、Web 默认 `tokens.css` 与 Apple 主题资产（`Colors.xcassets`、`AccentColor.colorset`、`ThemeCatalog.generated.swift`、`ThemeNames.generated.swift`）。已拆出的独立 `minicpm-macos` 仓通过 [`scripts/sync-tokens.sh`](../../minicpm-macos/scripts/sync-tokens.sh) 单向同步上述通过校验的 Token 资产至 `Packages/MiniCPMDesign`（含未来经 OKLCH 校验的图表序列色），不再跨仓直接写入；四语字符串由独立客户端使用原生 String Catalog（`Localizable.xcstrings` / `InfoPlist.xcstrings`）维护。
 
 ## 开发交接方式
 

@@ -2,11 +2,11 @@
 
 从 OpenBMB 社区出发，以端侧个人助手展示并推进以 LES 等专有机制为主的端侧推理效能。本仓库定位为**共享的设计规范、交互原型与多套主题 Token 权威源**，同时保留早期多端客户端草案（[`apps/`](apps/)）与独立后端调研（[`backend/`](backend/README.md)）。
 
-核心目标是证明并提升 OpenBMB 的端侧技术能力，以隐私优先的真实日常场景承载这些能力，兼顾效能、技术成果与可维护性。当前工作按 **“设计规范独立主导 + 聚焦 macOS 桌面端 + 多仓库解耦演进”** 推进（详见 [产品与原则](docs/01-product.md#聚焦范围设计主导与多仓演进路线)）：
+核心目标是证明并提升 OpenBMB 的端侧技术能力，以隐私优先的真实日常场景承载这些能力，兼顾效能、技术成果与可维护性。截至 2026-12-05，三仓已按 **“设计规范主导 + 独立 macOS 桌面产品 + App 反馈驱动引擎”** 完成收敛（详见 [产品与原则](docs/01-product.md#聚焦范围设计主导与多仓演进路线)）：
 
-- **设计权威源（本仓 `minicpm-design`）：** 定义完整产品体验、状态不变式、视觉语言与 Token 校验源，**不被同步开发中的推理引擎某一时刻的阶段性实现限制住**；待 macOS 真机渲染确认设计风格后，活跃 macOS 工程将迁出至独立产品仓，本仓回归纯粹的规范、原型与 Token 源（不再维护跨端 Swift 包）。
-- **macOS 桌面个人助手（即将拆出独立仓 `minicpm-macos`）：** 聚焦 macOS 桌面端（iOS 已有其他团队独立开发；Android、Windows、Linux 与 Web 继续暂停），采用 **「原生 Liquid Glass 非抢焦伴侣浮条 + 菜单栏常驻 + 主对话工作窗」** 三层形态，统一覆盖实时语音、看屏幕、看摄像头、识图与零碎对话/文档处理，并按真实能力交集渐进点亮；仅以单个 Git Submodule 钉死 `omni-duplex`，仓内按 SwiftPM 拆为 4 个本地包以支撑单人长期可维护与并行开发。
-- **同步演进的推理引擎与调研轨道：** `omni-duplex` 在独立仓库同步推进，客户端通过最外层薄适配层对接；架构对比、Core AI 转换与 LES 判别实验继续集中于 [`backend/`](backend/README.md)。
+- **设计权威源（本仓 `minicpm-design`）：** 定义完整产品体验、状态不变式、视觉语言与 Token 校验源，**不被引擎阶段性实现限制**；macOS“纸与器”与伴侣浮条已于 2026-12-05 完成真机 23 张渲染确认，活跃 macOS 工程已迁出至独立仓 `minicpm-macos`，本仓回归纯粹的规范、原型与 Token 权威源。
+- **macOS 桌面个人助手（独立仓 `../minicpm-macos`）：** 面向 **16 GiB+（32 GiB Apple M5 为测试基准）** 的桌面个人助手（iOS 由其他团队独立开发；Android、Windows、Linux 与 Web 继续暂停），采用 **「非抢焦伴侣浮条 + 菜单栏常驻 + 主对话工作窗」** 三层形态；支持按需在 `MiniCPM5`（写脚本/长文）、`MiniCPM-V`（识图/文档）与 `MiniCPM-o`（全双工实时音视频）间显式切换，主体保持极致简洁，按需展开两级精密仪器级 `Swift Charts` 性能面板（`⌘I` 检查器 + `⌥⌘P` 性能监测窗）；当前专注纯本机离线体验，暂缓在线 API 实现（仅留未来备用锚点）；仓内以 SwiftPM 拆为 4 个本地包并以单个 Git Submodule 钉死 `omni-duplex`。
+- **引擎反馈闭环（独立仓 `../omni-duplex`）：** 已完成预集成里程碑（`F0-2` / `F0-3` / `F1-1a` / `F1-1b`）并**停止独立并行开发**，后续能力与性能优化改为由 `minicpm-macos` 接入后的真实桌面体验反馈按需拉动；架构对比、Core AI 转换与 LES 判别实验继续集中于 [`backend/`](backend/README.md)。
 
 文案仍是草案；客户端若装到个人设备测试，仅使用免费个人签名，不使用付费账号与 TestFlight，详见 [隐私与合规](docs/04-privacy.md#个人设备测试)。
 
@@ -65,6 +65,6 @@
 | `tokens/` | 颜色、尺寸、动效、实时常量与 6 套主题 |
 | `tools/` | `tokens.mjs`（校验并同步 token）、`check-flows.mjs`（原型流回归） |
 | `docs/` | 设计文档（9 篇）与效果图说明（`docs/assets/style/`） |
-| `apps/` | 拆仓前早期客户端初版（`macos` 用于真机视觉走查与精选迁出，`ios`/`web`/`Packages` 归档参考） |
+| `apps/` | 拆仓前早期多端草案归档参考（独立产品工程已迁出至 `../minicpm-macos`，本目录仅保留历史基线与视觉对照快照） |
 | `backend/` | 独立后端调研、架构对比与实验脚本（见 [`backend/README.md`](backend/README.md)） |
 | `refs/` | 上游参考仓库（只读 submodule），说明见 [`refs/README.md`](refs/README.md) |
