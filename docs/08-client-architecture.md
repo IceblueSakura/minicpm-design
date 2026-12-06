@@ -44,10 +44,10 @@ flowchart TB
 | **`minicpm-design`（本仓）** | 共享设计规范、交互原型、`tokens/*.json` 校验源、23 张真机效果图基线、`backend/` 实验与 `refs/` 只读参考仓；原 `apps/` 已封存为拆仓前归档参考。 | `node tools/tokens.mjs`、`node tools/check-flows.mjs` |
 | **`omni-duplex`** | C++/Metal/TLA+ 全双工推理内核、沙盒 Helper 与 Swift 通信包。预集成里程碑（`F0-2` / `F0-3` / `F1-1a` / `F1-1b`）完成后**已停止独立并行开发**，转为仅由 `minicpm-macos` 接入与实机体验反馈拉动演进。 | 独立 CTest / TLA+ / Swift Test；变更后由 `minicpm-macos` 显式 bump `vendor/omni-duplex` SHA |
 | **`minicpm-macos` 仓内 `MiniCPMDesign`** | 纯视觉与本地化基础：6 主题资产、纸与器环境（含 `minicpmProminentPill`）、10 线品牌标、波形常量与安静精密仪器图表语义色。由 `sync-tokens.sh` 单向同步自 `minicpm-design`。 | 变更低频；与设计仓保持单向一致 |
-| **`minicpm-macos` 仓内 `MiniCPMDuplexCore`** | **无 SwiftUI、无硬件、无 `OmniSessionHost` 依赖**的纯 Swift 规则层：承载 `ModelProfile`（多模型分工与 16G/32G 预算）、`I1–I10` / `L1–L5`、对话与历史容器、三类生效边界参数、四层测量模型，定义抽象 `AssistantRuntime` / `MediaHost` 协议及高保真 `SimulationRuntime`。 | `swift test` 秒级回归，支持 32G 宿主机模拟 16G 内存上限，完全不依赖声卡与权重 |
-| **`minicpm-macos` 仓内 `MiniCPMMacMedia`** | **纯 macOS 硬件媒体宿主**（不依赖 UI 与引擎）：`AVAudioEngine` + `VoiceProcessingIO` AEC、`L1` 采集态真相、`L3` 路由监听、普通会话双轨录播（`I9`）、临时对话物理旁路写入器（`I5`），以及 `ScreenCaptureKit` 看屏幕与摄像头采集。 | 自带 `mac-media-probe` CLI 硬件探针验证外放 AEC、拔耳机与录播 |
-| **`minicpm-macos` 仓内 `MiniCPMDuplexUI`** | **纯 SwiftUI 视图组件**（不依赖硬件与引擎）：伴侣浮条 HUD、双轨波形、实时控制条、主窗对话/文档/回放区、`⌘K` 切模型、`⌘I` 检查器、`⌥⌘P` 原生 `Swift Charts` 性能监测窗、设置与陈列台。 | 接高保真 `SimulationRuntime` 独立打磨视觉与体验 |
-| **`minicpm-macos` 仓内 `MiniCPM.app`** | 薄桌面外壳装配：`Window`、非抢焦 `NSPanel`、`MenuBarExtra`、`Settings`、快捷键、Dock 拖放；唯一允许 `import OmniSessionHost` 的位置，通过 **`OmniDuplexAdapter`** 对接引擎并负责沙盒签名打包。 | `xcodebuild analyze` 与 Finder 签名 `.app` 端到端验收 |
+| **`minicpm-macos` 仓内 `MiniCPMDuplexCore`** | **无 SwiftUI、无硬件、无 `OmniSessionHost` 依赖**的纯 Swift 规则层：承载 `ModelProfile`（多模型分工、16G/32G 预算与冷启动自动载入守卫）、`DeviceHardwareProfile`、每会话独立 Workspace 持久化（`conversation.json` / `trace.jsonl` / 多段通话 `sessions/` / `media/` + 旧格式兼容）、宏观流图 `ConversationFlowBuilder`、`TemporaryMediaVault`（`I5`）、`I1–I10` / `L1–L5`、抽象 `AssistantRuntime` / `MediaHost` 协议及高保真 `SimulationRuntime`（已彻底移除 `SceneID`）。 | `swift test` 秒级回归（当前 52 项通过），支持 32G 宿主机模拟 16G 内存上限，完全不依赖声卡与权重 |
+| **`minicpm-macos` 仓内 `MiniCPMMacMedia`** | **纯 macOS 硬件媒体与本机存储宿主**（不依赖 UI 与引擎）：`AVAudioEngine` + `VoiceProcessingIO` AEC、`L1` 采集态真相、`L3` 路由监听、独立会话双轨录播（预存 72 柱波形与 `session.json` + 2 字节对齐精确 Seek + 墙钟时钟 + `I5` 物理旁路）、macOS 27 原生离线 `SpeechAnalyzer` 按需语音转写、`ConversationMediaArchiver`（图片/320px 缩略图/PDF 归档）、`LocalStorageInventory`（异步磁盘盘点与托管模型安全清理），以及 `ScreenCaptureKit` 截屏与未来连续视觉采集。 | `swift test`（当前 29 项通过）+ 自带 `mac-media-probe` CLI 硬件探针 |
+| **`minicpm-macos` 仓内 `MiniCPMDuplexUI`** | **纯 SwiftUI 视图组件**（不依赖硬件与引擎）：伴侣浮条 HUD、可拖动双轨波形、实时控制条（含 `⌘V` 贴图预览确认）、主窗对话与 `对话 \| 流图` 宏观 Trace 视图、多图暗房灯箱、多模态侧栏、`⌘K` 切模型（含 6 pt 统一内存预算尺与键盘切槽）、`⌘I` 检查器（硬件签名与子模块态）、`⌥⌘P` 原生 `Swift Charts` 性能监测窗。 | 接高保真 `SimulationRuntime` 与 `WorkspaceMediaBridge` / `WorkspaceReplayBridge` 独立打磨视觉与交互 |
+| **`minicpm-macos` 仓内 `MiniCPM.app`** | 薄桌面外壳装配：`Window`、非抢焦 `NSPanel`、`MenuBarExtra`、固定 8 页 `Settings`（含「隐私与数据」内嵌存储管理与「模型」页启动自动载入开关）、`MacDeviceHardwareProbe`（芯片/Metal/IOKit 供电采样）、`MacWorkspaceController`、唯一允许 `import OmniSessionHost` 的 **`OmniDuplexAdapter`** 以及签名打包脚本。 | `xcodebuild analyze`（0 warnings）、签名 `.app` 安装与 CUA 真机验收 |
 
 ### 历史草案代码迁移与原生构建策略
 
@@ -114,6 +114,19 @@ flowchart TD
 
 1. **规范与 Token 单向流**：视觉微调或图表语义色扩展先在 `minicpm-design/tokens/` 修改并通过 `node tools/tokens.mjs` 校验，再于 `minicpm-macos` 执行 `bash scripts/sync-tokens.sh ../minicpm-design`。
 2. **App 驱动引擎反馈流**：`minicpm-macos` 同步推进“真机全双工接入（`F0-1`）”与“高保真多模型/性能面板探索”；使用中发现的协议痛点（如首音切片手感、单工/双工切换、细粒度内存分解、AEC 与播放确认匹配等）统一登记到 `../minicpm-macos/docs/integration-and-roadmap.md` 的需求反馈台账，再定向调整 `omni-duplex` 并显式更新 `vendor/omni-duplex` 子模块提交指针。
+
+## 阶段进展与下一步计划（2026-12-07 基线 · 暂不执行待微调）
+
+### 本轮已完成并真机验证的里程碑
+1. **独立会话 Workspace 与宏观 Trace**：落地 `Conversations/<uuid>/{conversation.json, trace.jsonl, sessions/, media/}` 布局，兼容读取旧版平铺 JSON 与旧 `Recordings/`；主窗顶栏提供 `对话 | 流图` 宏观阶段卡片流；彻底移除无运行效果的 `SceneID`。
+2. **双轨回放拖动、原生离线转写与历史多图闭环**：72 柱预存波形 + 2 字节对齐 PCM 精确 Seek（真实旧录音 CUA 复验通过）、声文联动高亮、macOS 27 原生离线 `SpeechAnalyzer` 按需转写（严格离线、跨会话安全写回，真机已安装语言包端到端识别 **[待实测]**）、历史图片/PDF 归档与多图暗房灯箱、文字框与实时通话双入口 `⌘V` 贴图（实时先预览确认）、侧栏多模态统计/重命名/访达打开，以及 8 页设置内「隐私与数据」存储管理（含托管模型 `Models/` 安全删除、外部目录只读取消关联与未关联历史录音对账清理）。
+3. **端侧模型切换与信息展示升级（#2 / #5 / #3 / #4）**：全端统一「预估 / 实测 / 模拟 / 磁盘」口径（未载入不画假绿条）；`⌘I` / `⌥⌘P` 接入真实硬件与供电签名（实测读出 `Apple M5 · 32 GiB · Metal · 插电`）、视觉与 `n_ctx`/KV 子模块态；通话回放卡新增逐通单行实测简报；`⌘K` 切槽新增 6 pt 统一内存预算尺、悬停/方向键预览与超限解释、文件态/内存态分离及一键载入/释放内存；设置「模型」页新增默认关闭的「打开应用时自动载入上次模型」开关。
+
+### 下一步计划（暂停执行，待用户补充微调后依次推进）
+1. **本轮细节微调与真机待实测收口**：依据真机日常试用补充微调交互与文案，并补测三项硬件边界（已安装 Apple 离线语音包的端到端中文转录、插拔电源瞬时刷新、开启冷启动自动载入真实权重 **[待实测]**）。
+2. **`FB-04`：`MiniCPM-o` 非语音文字/图片模式 + 实时通话 KV 上下文交接**：在 `omni-duplex` 补齐单轮非语音图文生成与前置历史预填 RPC，使真实模式下的 `MiniCPM-o` 也能先用文字或图片铺垫上下文，再无缝切入全双工实时语音续聊。
+3. **本机托管模型自动下载与资产管理闭环**：基于已预留的 `Application Support/MiniCPM/Models/<model-id>/` 目录与存储管理界面，补齐自动下载、断点续传与校验闭环。
+4. **多专才后端接入与端侧观测深化**：接入 `MiniCPM5` / `MiniCPM-V` 真实推理后端；视需要补齐顶栏隐私自检 Popover、`⌥⌘P` 跨重启持久化的本机多模型跑分基线，以及 `FB-01`–`FB-03` 真实权重实测。
 
 ## 本仓现有 `apps/` 快照说明（已归档基线）
 
