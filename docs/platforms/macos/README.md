@@ -1,29 +1,29 @@
 # macOS 平台规范
 
-本目录承载 MiniCPM 个人助理（v2.0）在 **macOS 27+（Apple Silicon，16 GiB+ 主力 / 32 GiB Apple M5 参考基准）** 上的平台风格落地与功能/工程落地，继承全局 [整体设计风格](../../style/README.md) 与 [整体功能设计](../../product/README.md)。
+本目录定义 MiniCPM 个人桌面助理在 **Apple 桌面生态（Apple Silicon macOS + iCloud + Continuity）** 上的视觉风格落点、原生桌面形态、系统生态 API 边界与公证分发契约，继承全局 [整体设计风格](../../style/README.md) 与 [整体产品规划](../../product/README.md)。
 
-## 平台关键定位
+> **边界说明**：本目录只描述完整的 macOS 产品体验与系统/引擎外部契约；具体代码工程结构、SwiftPM 包划分、分期交付计划与实机里程碑进度由实现仓独立维护。
 
-- **主发行渠道**：**Developer ID 签名与公证的独立分发 DMG（非 App Sandbox）**，完整支持 Accessibility API（`AXUIElement`）、授权目录本地文件读取、全局双热键、`ScreenCaptureKit`、`NSMetadataQuery`、`CoreSpotlight`（仅自身会话捐赠）、`PhotoKit` 与 CloudKit 私有同步（需付费开发者账号实测 **[待实测]**）。
-- **独立产品工程仓**：活跃 Swift 代码位于兄弟仓库 `../minicpm-macos`（4 个本地 SwiftPM 包 + 薄 App 装配层），颜色与主题资产由本仓 [`tools/tokens.mjs`](../../../tools/tokens.mjs) 单向校验导出。
+## 平台关键基线
+
+- **主发行渠道**：**Developer ID 签名与公证的独立分发 DMG（非 App Sandbox）**，原生支持全局双热键、`ScreenCaptureKit`、Core Audio Process Taps（主动系统音频共听）、Continuity Camera、Universal Clipboard、`AXUIElement`、`NSMetadataQuery`、`CoreSpotlight`（严格应用私有自身会话捐赠）、`PhotoKit`、`EventKit` 与 iCloud CloudKit 选择性私有同步（`[待实测]`）。
+- **色彩 Token 单向导出**：颜色与 6 套主题资产由本仓 [`tools/tokens.mjs`](../../../tools/tokens.mjs) 校验后单向同步至 macOS 实现仓。
 
 ## 目录结构（风格 × 功能双分支）
 
 ```text
 docs/platforms/macos/
 ├── style/
-│   ├── ui-spec.md                  # macOS 材料、伴侣 HUD、6 主题强调色、Swift Charts 与组件映射
+│   ├── ui-spec.md                  # macOS 材料、伴侣 HUD、6 主题强调色、Swift Charts 与原生控件原则
 │   └── renders/                    # 23 张 macOS 真机定稿渲染图与走查记录
 └── features/
-    ├── desktop-surfaces.md         # 三层桌面形态（HUD / 菜单栏 / 主窗）、双热键、8 页设置与回放体验
-    ├── system-integration.md       # 硬件媒体、精确系统 API 边界、公证 DMG 与 CloudKit 签名要求
-    └── architecture.md             # 三仓协作拓扑、4 个 SwiftPM 包、四组抽象契约与 4 项判别实测门禁
+    ├── desktop-surfaces.md         # 五类原生桌面表面、全局双热键、8 页设置与三路音频回放/离线转写
+    └── system-integration.md       # 硬件媒体、Continuity/系统音频/Apple 个人生态 API 边界、公证 DMG + CloudKit 与纯黑盒引擎契约
 ```
 
 | 子树 | 文档 | 职责 |
 |---|---|---|
-| **设计风格** | [style/ui-spec.md](style/ui-spec.md) | 无边框 `NSPanel` 材料细节、6 主题纸面与系统强调色、安静精密仪器组件与 `SF Symbols` 映射 |
-| **设计风格** | [style/renders/README.md](style/renders/README.md) | 23 张 macOS 27.3 真机 Retina 定稿渲染基线与走查清单 |
-| **功能落地** | [features/desktop-surfaces.md](features/desktop-surfaces.md) | 三层桌面形态、双热键、主窗布局、固定 8 页设置、`⌘K` 预算尺、双轨 Seek 回放与离线转写 |
-| **功能落地** | [features/system-integration.md](features/system-integration.md) | 音频 AEC/`L3`、`ScreenCaptureKit`、`AXUIElement`/避敏剪贴板、`CoreSpotlight` vs `NSMetadataQuery`、公证 DMG 与 CloudKit |
-| **功能落地** | [features/architecture.md](features/architecture.md) | 三仓拓扑、4 个本地 SwiftPM 包、四组正交抽象契约、2026-12-07 实机基线与 4 项 `[待实测]` 门禁 |
+| **设计风格** | [style/ui-spec.md](style/ui-spec.md) | 非抢焦伴侣浮条材料原则、6 主题与系统强调色同步、安静精密仪器组件与自绘/原生边界 |
+| **设计风格** | [style/renders/README.md](style/renders/README.md) | 23 张 macOS 真机 Retina 定稿渲染基线与走查记录 |
+| **功能落地** | [features/desktop-surfaces.md](features/desktop-surfaces.md) | 五类桌面原生表面、全局双热键、主窗结构、8 页设置、三路音频自适应回放与离线转写 |
+| **功能落地** | [features/system-integration.md](features/system-integration.md) | 硬件音频/AEC/`L3`、Continuity Camera、主动系统音频共听、Apple 个人数据 API 边界、公证 DMG 与黑盒引擎期望 |

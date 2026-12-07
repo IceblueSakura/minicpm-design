@@ -1,29 +1,31 @@
-# 整体功能设计（Product）
+# 整体产品规划（Product）
 
-本目录定义 MiniCPM 个人助理（v2.0）平台无关的产品定位、对象模型、核心状态机与安全不变式（`I1–I12` / `L1–L5`）、隐私防线、全双工实时语义，以及轻量 Agent Loop、透明自动意图路由与跨模型上下文交接契约。
+本目录定义 MiniCPM 个人桌面助理完整产品级的定位、对象模型、状态空间、纯端侧安全不变式（`I1–I12` / `L1–L5`）、隐私治理、全双工实时视听体验，以及轻量记忆、开放演进的个人操作方向与透明意图路由契约。
 
-具体平台的界面承载、系统 API 边界、打包分发与仓库工程拓扑，位于 [`../platforms/`](../platforms/README.md) 对应平台目录的 `features/` 子树中。
+具体在 macOS 桌面上的界面表面、Apple 系统生态 API 边界与分发契约，位于 [`../platforms/macos/`](../platforms/macos/README.md)。
 
-## 核心产品定版速览（v2.0）
+## 核心产品定版速览
 
-- **产品形态**：**混合协同端侧个人 AI 助理**——日常打字、代码与文档识图由最趁手的本机专才模型处理（`MiniCPM5` / `MiniCPM-V`），语音交流与边看屏幕边讨论切入原生全双工（`MiniCPM-o`），全部沉淀在同一条对话容器中。
-- **四条不可妥协的主线**：
-  1. **隐私可见且访问有界**（`I1`–`I11`）：分离“干净唤起”与“附现场唤起”；本机只读工具严守作用域最小权限与密码/敏感窗避让，外部副作用逐次确认；
-  2. **透明自动意图路由 + 实时通话受保护**（`I12` / `L4`）：非通话自动路由且随时可手动锁定，活跃实时通话仅话轮边界给非阻塞转交建议；
-  3. **首版极简上下文治理**：热内存滑动窗口 + 模型按需调用 Tier 0 工具回读当前会话原文 + 显式全局记忆工具（零额外常驻摘要器/向量库）；
-  4. **纯黑盒调度契约**：规范只定义外部可观测行为与原生 C++（零 HTTP/FastAPI）基线，不提前锁死常驻模型数、进程拓扑或内部路由算法。
+- **产品定位**：深度扎根 Apple 桌面生态（macOS + iCloud + Continuity）的**纯端侧隐私个人桌面伴侣 + OpenBMB 生态综合应用**——以原生全双工多模态（`MiniCPM-o`）为最难核心着力点，并协同文字与视觉专才（`MiniCPM5` / `MiniCPM-V`）在同一条对话中服务日常个人事务。
+- **核心优势判断**：坦诚端侧模型的能力边界，将核心价值建立在 **100% 本地处理带来的高数据隐私信任**上——让用户放心让助理看屏幕、听语音、记少量偏好，并协助整理相册、个人文件、日程与邮件草稿。
+- **五条核心设计主线**：
+  1. **纯端侧隐私与真实信号**（`I1–I10`）：彻底移除远端推理回退（无 `place = remote`）；采集必有四通道朱砂信号（`L1`）；普通会话提供三路独立音频留存开关（麦声 / 模型声 / 系统共听声，默认全开），临时对话始终零落盘（`I5`）；
+  2. **完整全双工视听与声音人设**（`L1–L5`）：支持预置与本地自定义参考音色、场景人设预设、屏幕局部框选圈注、Continuity Camera 与用户主动开启的系统音频共听；
+  3. **轻量记忆（类 Gemini 网页版）**：少量可见可撤的全局用户偏好 + 会话内由模型自行按需召回（实现机制开放不锁死）；
+  4. **开放演进的桌面现场与个人操作**（`I11`）：明确高隐私日常场景与透明、可控、可逆高层底线；具体工具形态、执行边界与授权粒度保持 `[待定 / 随模型能力演进]`；
+  5. **透明自动意图路由与黑盒引擎契约**（`I12` / `L4`）：非通话自动路由且随时可锁定，活跃通话仅话轮边界给非阻塞转交建议；底层原生 C++ 推理底座保持纯黑盒契约。
 
 ## 文档索引
 
 | 文档 | 职责 |
 |---|---|
-| [vision-and-principles.md](vision-and-principles.md) | 使命、产品定位、混合协同四大支柱、典型工作流、八条产品原则与明确不做 |
-| [information-architecture.md](information-architecture.md) | 对象模型 ER、唯一对话容器、双热键现场捕获抽象流、透明路由语义、四层渐进测量与核心流程 |
-| [state-and-invariants.md](state-and-invariants.md) | 安全不变式 `I1–I12`、概念状态变量、派生状态与横幅优先级、自动路由与 Agent Loop 状态机、TLA+ 验证切入点 |
-| [privacy-and-compliance.md](privacy-and-compliance.md) | 三个承诺、现场捕获与 Agent 五条隐私防线、数据留存与一键清理、备份隔离、在线备用护栏与通用合规基线 |
-| [live-session.md](live-session.md) | 全双工四轴状态机、`L1–L5` 不变式、话轮与通道解耦、静音治理 `[待定 / 待实测]`、热保护降载、双轨留存与实时引擎期望 |
-| [agent-routing-context.md](agent-routing-context.md) | 现场捕获四步分离、轻量 Agent Loop 三级工具与代码守卫、透明自动路由与黑盒 LES 分层、首版极简记忆与 `ContextHandoffEnvelope` |
+| [vision-and-principles.md](vision-and-principles.md) | 定位与核心判断、五大支柱、Apple 桌面生态定位、全天五条旅程、八条原则与永久反目标 |
+| [information-architecture.md](information-architecture.md) | 对象模型 ER、唯一对话容器与轻量操作、本机模型库、九类完整状态空间、四层渐进测量与核心流程 |
+| [state-and-invariants.md](state-and-invariants.md) | 纯端侧核心安全不变式 `I1–I12`、概念状态变量、派生状态与横幅优先级、核心状态机与 TLA+ 验证域 |
+| [privacy-and-compliance.md](privacy-and-compliance.md) | 纯端侧承诺、信任与审计视图、三路音频留存开关、高隐私个人操作底线、iCloud 选择性同步与一键清理 |
+| [live-session.md](live-session.md) | 全双工四轴状态机、`L1–L5`（四通道）、声音与人设、屏幕圈注与 Continuity Camera、系统音共听、回放与热保护 |
+| [memory-agent-routing.md](memory-agent-routing.md) | 轻量记忆模型、开放演进的桌面个人操作与 Agent 方向（`[待定]`）、透明意图路由与 `ContextHandoffEnvelope` |
 
-## 平台功能落地
+## 平台原生落地
 
-- macOS 桌面形态、系统生态与工程架构：[`../platforms/macos/README.md`](../platforms/macos/README.md)
+- macOS 桌面形态、Apple 系统生态与黑盒引擎契约：[`../platforms/macos/README.md`](../platforms/macos/README.md)
