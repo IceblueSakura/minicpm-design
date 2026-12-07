@@ -5,7 +5,7 @@
 // Usage:
 //   node tools/tokens.mjs [--check]
 //   node tools/tokens.mjs --export-macos <minicpm-macos-repo-dir>
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -237,8 +237,18 @@ ${others.map(t => `        case ${swiftString(t.id)}: ${nameResource(t)}`).join(
 }
 `;
 
-const UI_ASSETS = 'Packages/MiniCPMDesign/Sources/MiniCPMDesign/Resources/Colors.xcassets/';
-const MAC_ASSETS = 'App/MiniCPM/Resources/Assets.xcassets/';
+const DEFAULT_LAYOUT = {
+  uiAssetsDir: 'Packages/MiniCPMDesign/Sources/MiniCPMDesign/Resources/Colors.xcassets/',
+  macAssetsDir: 'App/MiniCPM/Resources/Assets.xcassets/',
+  themeCatalogSwift: 'Packages/MiniCPMDesign/Sources/MiniCPMDesign/Theme/ThemeCatalog.generated.swift',
+  themeNamesSwift: 'Packages/MiniCPMDesign/Sources/MiniCPMDesign/Theme/ThemeNames.generated.swift',
+};
+const manifestPath = exportMacOSDir ? resolve(exportMacOSDir, 'token-export.json') : null;
+const layout = manifestPath && existsSync(manifestPath)
+  ? { ...DEFAULT_LAYOUT, ...JSON.parse(readFileSync(manifestPath, 'utf8')) }
+  : DEFAULT_LAYOUT;
+const UI_ASSETS = layout.uiAssetsDir.replace(/\/?$/, '/');
+const MAC_ASSETS = layout.macAssetsDir.replace(/\/?$/, '/');
 
 const names = new Set();
 for (const [name, key] of Object.entries(ROOT_COLORS)) {
@@ -246,6 +256,10 @@ for (const [name, key] of Object.entries(ROOT_COLORS)) {
   const hc = THEMEABLE.includes(key) && fallback ? { 'light-hc': fallback.values['light-hc'][key], 'dark-hc': fallback.values['dark-hc'][key] } : {};
   const text = colorset({ light: light[key], dark: dark[key], ...hc });
   write(`${UI_ASSETS}${name}.colorset/Contents.json`, text);
+  // AppKit draws white labels and icons over AccentColor in selected sidebar and table rows, in dark mode too.
+  // The dark model color is a light tone (#5ADBB8), which drops white-text contrast to ~1.65:1, so the macOS app
+  // keeps the light-mode value (#0B6E5B, ~6.06:1) in both appearances. SwiftUI controls still read the active
+  // theme palette through the theme environment.
   if (name === 'AccentColor') write(`${MAC_ASSETS}${name}.colorset/Contents.json`, colorset({ light: light[key], dark: light[key], ...(hc['light-hc'] ? { 'light-hc': hc['light-hc'], 'dark-hc': hc['light-hc'] } : {}) }));
 }
 write(`${UI_ASSETS}Contents.json`, FOLDER);
@@ -260,8 +274,8 @@ for (const t of themes) {
     write(`${UI_ASSETS}Themes/${t.prefix}/${name}.colorset/Contents.json`, colorset(Object.fromEntries(MODES.map(m => [m, t.values[m][key]]))));
   }
 }
-write('Packages/MiniCPMDesign/Sources/MiniCPMDesign/Theme/ThemeCatalog.generated.swift', themeCatalogSwift);
-write('Packages/MiniCPMDesign/Sources/MiniCPMDesign/Theme/ThemeNames.generated.swift', themeNamesSwift);
+write(layout.themeCatalogSwift, themeCatalogSwift);
+write(layout.themeNamesSwift, themeNamesSwift);
 
 if (errors.length) {
   for (const e of errors) console.log(`FAIL ${e}`);

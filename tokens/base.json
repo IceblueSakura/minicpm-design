@@ -130,12 +130,6 @@
         "value": 760,
         "unit": "px"
       }
-    },
-    "inspector": {
-      "$value": {
-        "value": 296,
-        "unit": "px"
-      }
     }
   },
   "motion": {
@@ -233,7 +227,7 @@
     "idle-warning": {
       "$type": "number",
       "$value": 30,
-      "$description": "自动结束前提示的秒数"
+      "$description": "长闲置自动暂停前提示的秒数"
     }
   }
 }
