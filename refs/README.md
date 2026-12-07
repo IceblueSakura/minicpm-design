@@ -2,7 +2,7 @@
 
 这里用 git submodule 引入八个上游只读仓库，用来对照**现有客户端界面实现**、**端侧推理引擎与桌面交互**以及**模型能力/部署契约**，不是本项目代码，不参与原型构建，也不改动其中任何文件。
 
-原型仍然是 [`../index.html`](../index.html) 一份。客户端部分回答"结构、状态和文案在真实客户端里长什么样"，不决定本项目的样式（样式只对 Web 定稿，见 [设计语言、主题与组件](../docs/05-design-system.md)）；引擎与模型仓库只作只读对照参考，不直接锁定本项目的后端路线。
+客户端部分回答"结构、状态和文案在真实客户端里长什么样"，不决定本项目的样式（设计风格以 [设计系统与视觉语言](../docs/style/design-system.md) 为准）；引擎与模型仓库只作只读对照参考，不直接锁定本项目的后端路线。
 
 ## 拉取
 
@@ -84,7 +84,7 @@ React 版（`frontend/mobile/`，React 19 + TypeScript + Vite）：
 | `frontend/mobile/src/duplex/AudioDuplexScreen.tsx`、`VideoDuplexScreen.tsx` | 语音/视频通话全屏界面 |
 | `frontend/mobile/src/duplex/{DuplexLogBubble.tsx,duplex.css,useDuplexSession.ts}` | 通话中的对话气泡、样式、会话状态机 |
 | `frontend/mobile/src/shared/OmniSettingsWidget.tsx`、`settings-widget-entry.tsx` | 可嵌入设置面板的做法 |
-| `frontend/mobile/src/i18n/{zh,en}.ts` | 双语 key 表，可与我们 [文案与多语言](../docs/06-copy-i18n.md) 对照 |
+| `frontend/mobile/src/i18n/{zh,en}.ts` | 双语 key 表，可与我们 [文案与多语言规范](../docs/style/copy-i18n.md) 对照 |
 | `docs/site/zh/frontend/{index,components,pages,audio,duplex-session}.html` | **中文前端规格**：页面与路由、UI 组件、音频处理、双工会话各一章，含状态字段和协议细节 |
 
 没有模型管理页，设置只有那个 widget。页面按浏览器与麦克风/摄像头的约束设计，原生端不能照搬。
@@ -139,5 +139,5 @@ MiniCPM5 与纯文本端侧基座主仓库：
 
 - **只读**。不要在子模块里改文件、提交或建分支；要试验就复制到 `refs/` 之外。
 - 引用时带上路径和提交，例如 `refs/minicpm-v-apps/MiniCPM-V-demo/Sources/Base/Utils/MBTheme.swift@d0dd7a6`，避免上游更新后说不清是哪一版。
-- 这些实现只提供结构和状态覆盖。颜色、间距、文案定稿仍以 `tokens/`、`docs/` 和原型为准；两边冲突时以本项目为准。
-- 文档里引用具体平台行为时，按 [docs](../docs/) 的约定标 **[待实测]**。
+- 这些实现只提供结构和状态覆盖。颜色、间距、文案与产品定稿仍以 `tokens/` 与 [`docs/`](../docs/README.md) 为准；两边冲突时以本项目为准。
+- 文档里引用具体平台行为时，按 [docs](../docs/README.md) 的约定标 **[待实测]**。
