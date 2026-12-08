@@ -34,9 +34,9 @@
 
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
-| 五类原生表面与轻浮层协同 | Raycast 式非抢焦伴侣浮条 `NSPanel`（闲置隐藏、默认干净新速问带 `⌘K` 模型胶囊、失焦绑定活跃实时守 `L1`）、菜单栏 `MenuBarExtra`、单层原生 Toolbar 极简双栏主窗（侧栏顶置新建/临时，无右侧检查器与第二层顶栏）、`⌥⌘P` 活动监视器风格独立诊断窗、`⌘,` 均衡 8 页设置窗、首次欢迎页/应用锁遮蔽页与原帧灯箱/独立脱敏轻浮窗 | `L1` `I8` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 全屏空间置顶 **[待实测]** |
+| 五类原生表面与轻浮层协同 | Raycast 式非抢焦伴侣浮条 `NSPanel`（闲置隐藏、默认新建对话带 `⌘K` 模型胶囊与内存占用弱提醒、失焦绑定活跃实时守 `L1`）、菜单栏 `MenuBarExtra`、单层原生 Toolbar 极简双栏主窗（侧栏顶置新建/可再次点击取消的临时对话，无右侧检查器、第二层顶栏与右上角隐私按钮）、`⌥⌘P` 活动监视器风格独立诊断窗、`⌘,` 均衡 8 页设置窗、首次欢迎页/应用锁遮蔽页与原帧灯箱/独立脱敏轻浮窗 | `L1` `I8` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 全屏空间置顶 **[待实测]** |
 | 极简防冲突快捷键（Keymap） | 全局仅「干净唤起 HUD」配默认键 `⇧⌘L`（可改），附现场唤起/短时音频回录等其余全局动作默认全部不绑定；窗内走 macOS 标准键（`⌘N` / `⌘K` / `⌥⌘P` / `⌘,` / `⌘V`） | `L1` `I5` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
-| 唯一对话容器与轻量操作 | 统一底栏平滑切入/退出实时；`对话 \| 流图` 双视图；**快答 / 深思混合切换（`MiniCPM5` `<think>` 折叠）**、编辑重问、重新生成、单轮换模型重答、引用追问、结果另存为 | `I4` `I12` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
+| 唯一对话容器与轻量操作 | 统一底栏平滑切入/退出实时；`对话 \| 流图` 双视图；**深度思考开关（`MiniCPM5` `<think>` 折叠）**、编辑重问、重新生成、单轮换模型重答、引用追问、结果另存为 | `I4` `I12` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
 | 九类交互状态空间与横幅优先级 | 空态/准备加载/活跃执行/待确认/局部中断/降级边界/权限离线/可恢复错误/锁定遮蔽全覆盖；11 级全序状态横幅一次只显示最高一条 | `I1`–`I8` `L1`–`L5` | [information-architecture.md](information-architecture.md) · [state-and-invariants.md](state-and-invariants.md) | 已定版 |
 | 均衡 8 页原生设置结构 | `通用` / `外观` / `声音与人设` / `实时会话` / `模型与运行（含完整模型库、自动释放与折叠高级参数）` / `隐私与安全` / `数据与同步` / `关于` | `I1`–`I12` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
 | 附件预处理与排队重试 | 附件预处理失败绝不跳过附件仅发纯文字；破坏性切换必经排空 + 最多排队 1 条消息；`retrySend(itemID)` 仅重跑指定失败项 | `I4` | [state-and-invariants.md](state-and-invariants.md) | 已定版 |
@@ -107,7 +107,7 @@
 
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
-| 极简主窗弱提示与活动监视器诊断窗分工 | 取消主窗右侧检查器边栏，主窗默认 0 跳动数字，可按需分别开启极简静态「上下文占用小圆环（Codex 风格）」与「输入框底部极细负载色线（Flyme/MIUI 风格）」；深度 RAM/UMA、分进程占用、多阶段耗时瀑布、KV/热档时序与脱敏诊断包（具体清单 `[待定]`）统一收口至 `⌥⌘P` 独立诊断与性能窗；设置内三档运行方式与折叠高级参数 | `I4` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 诊断包清单 **[待定 / 随引擎遥测能力演进]** |
+| 极简主窗弱提示、小窗资源提醒与活动监视器诊断窗分工 | 取消主窗右侧检查器边栏，主窗默认 0 跳动数字，可按需分别开启极简静态「上下文占用小圆环（悬停展示如 `12K/128K(10%)`）」与「输入区外侧同宽极细负载色线」；伴侣浮条内置静默内存占用弱提醒与底缘细线（点击一键释放内存/诊断）；深度 RAM/UMA、分进程占用、多阶段耗时瀑布、KV/热档时序与脱敏诊断包（具体清单 `[待定]`）统一收口至 `⌥⌘P` 独立诊断与性能窗；设置内三档运行方式与折叠高级参数 | `I4` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 诊断包清单 **[待定 / 随引擎遥测能力演进]** |
 | 统一数值口径与真值诚实 | 严格区分预估内存 / 实测 `phys_footprint`（模拟态标模拟）/ 磁盘占用；缺失指标直接省略绝不补 `0`；纯文本模型绝不画空白音视频柱 | — | [information-architecture.md](information-architecture.md) · [design-system.md](../style/design-system.md) | 已定版 |
 | 安静精密视觉与 `Swift Charts` | 沿用当前主题纸面，严禁黑底霓虹；等宽数字、指针悬停读数、4 枚锁定低眩光图表色；伴侣浮条默认不显示性能数字 | `L1` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 |
 
