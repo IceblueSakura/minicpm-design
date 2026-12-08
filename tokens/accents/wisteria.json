@@ -1,0 +1,26 @@
+{
+  "$description": "紫藤模型强调色，柔和雅致",
+  "$extensions": {
+    "minicpm": {
+      "name": "紫藤",
+      "nameEn": "Wisteria",
+      "order": 3
+    }
+  },
+  "light": {
+    "$type": "color",
+    "jade": { "$value": "#6B3FA0" },
+    "jade-fill": { "$value": "#6B3FA0" },
+    "jade-wave": { "$value": "#8B5CC7" },
+    "jade-soft": { "$value": "#EDE4F7" },
+    "on-jade": { "$value": "#FFFFFF" }
+  },
+  "dark": {
+    "$type": "color",
+    "jade": { "$value": "#C9A4F2" },
+    "jade-fill": { "$value": "#7548B0" },
+    "jade-wave": { "$value": "#B48BE8" },
+    "jade-soft": { "$value": "#2E2142" },
+    "on-jade": { "$value": "#FFFFFF" }
+  }
+}

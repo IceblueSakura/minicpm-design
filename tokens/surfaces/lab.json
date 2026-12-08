@@ -1,0 +1,41 @@
+{
+  "$description": "冷石墨精密底面，面向偏好仪器观感与性能观测的用户",
+  "$extensions": {
+    "minicpm": {
+      "name": "实验台",
+      "nameEn": "Lab",
+      "order": 3,
+      "surfaces": "theme"
+    }
+  },
+  "light": {
+    "$type": "color",
+    "chrome": { "$value": "#ECEFF2" },
+    "surface": { "$value": "#F4F6F8" },
+    "raised": { "$value": "#FFFFFF" },
+    "sunken": { "$value": "#E8ECF0" },
+    "line": { "$value": "#D9DFE5" },
+    "line-2": { "$value": "#C3CBD3" },
+    "control": { "$value": "#78838E" },
+    "ink": { "$value": "#0E1216" },
+    "ink-2": { "$value": "#3A434C" },
+    "ink-3": { "$value": "#57626D" },
+    "you-wave": { "$value": "#252C33" },
+    "user-bubble": { "$value": "#E6EBEF" }
+  },
+  "dark": {
+    "$type": "color",
+    "chrome": { "$value": "#171B20" },
+    "surface": { "$value": "#13161B" },
+    "raised": { "$value": "#1C2128" },
+    "sunken": { "$value": "#0C0E12" },
+    "line": { "$value": "#2B323B" },
+    "line-2": { "$value": "#3D4652" },
+    "control": { "$value": "#7B8694" },
+    "ink": { "$value": "#E8EDF2" },
+    "ink-2": { "$value": "#B3BDC7" },
+    "ink-3": { "$value": "#8B96A2" },
+    "you-wave": { "$value": "#D2DAE2" },
+    "user-bubble": { "$value": "#212730" }
+  }
+}

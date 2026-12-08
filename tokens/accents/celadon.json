@@ -1,0 +1,10 @@
+{
+  "$description": "青瓷模型强调色（默认）",
+  "$extensions": {
+    "minicpm": {
+      "name": "青瓷",
+      "nameEn": "Celadon",
+      "order": 1
+    }
+  }
+}

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Validates tokens/{light,dark}.json and tokens/themes/*.json against contrast and OKLCH hue gates,
-// and optionally exports validated Apple assets one-way into the standalone minicpm-macos repository.
+// Validates tokens/{light,dark}.json, tokens/surfaces/*.json, and tokens/accents/*.json
+// across all 3 surfaces × 4 model accents × 4 appearance modes against WCAG AA contrast
+// and OKLCH hue-separation gates, and optionally exports validated Apple assets one-way
+// into the standalone minicpm-macos repository.
 // Rules: docs/style/design-system.md
 // Usage:
 //   node tools/tokens.mjs [--check]
@@ -42,20 +44,23 @@ const light = flat(readJSON('tokens/light.json').color);
 const dark = flat(readJSON('tokens/dark.json').color);
 const errors = [];
 
-/* ---------- Theme files ---------- */
-const THEMEABLE = ['chrome', 'surface', 'raised', 'sunken', 'line', 'line-2', 'control', 'ink', 'ink-2', 'ink-3', 'you-wave', 'jade', 'jade-wave', 'jade-soft', 'on-jade', 'user-bubble'];
-const LOCKED = ['cinnabar', 'cinnabar-soft', 'on-cinnabar', 'amber', 'amber-soft', 'overlap', 'chart-blue', 'chart-violet', 'chart-sage', 'chart-slate'];
+/* ---------- Key Partitioning ---------- */
+const SURFACE_KEYS = ['chrome', 'surface', 'raised', 'sunken', 'line', 'line-2', 'control', 'ink', 'ink-2', 'ink-3', 'you-wave', 'user-bubble'];
+const ACCENT_KEYS = ['jade', 'jade-fill', 'jade-wave', 'jade-soft', 'on-jade'];
+const LOCKED_KEYS = ['cinnabar', 'cinnabar-fill', 'cinnabar-soft', 'on-cinnabar', 'amber', 'amber-soft', 'overlap', 'chart-blue', 'chart-violet', 'chart-sage', 'chart-slate'];
+const ALL_KEYS = [...SURFACE_KEYS, ...ACCENT_KEYS, ...LOCKED_KEYS];
 const MODES = ['light', 'dark', 'light-hc', 'dark-hc'];
-const DEFAULT_THEME = 'celadon';
-const SURFACES = ['theme', 'system'];
+const DEFAULT_SURFACE = 'plain';
+const DEFAULT_ACCENT = 'celadon';
+const SURFACE_MODES = ['theme', 'system'];
 
 for (const [mode, values] of [['light', light], ['dark', dark]]) {
   const keys = Object.keys(values);
-  for (const k of keys) if (!THEMEABLE.includes(k) && !LOCKED.includes(k)) errors.push(`tokens/${mode}.json: ${k} is neither themeable nor locked; add it to one list in tools/tokens.mjs`);
-  for (const k of [...THEMEABLE, ...LOCKED]) if (!keys.includes(k)) errors.push(`tokens/${mode}.json: missing ${k}`);
+  for (const k of keys) if (!ALL_KEYS.includes(k)) errors.push(`tokens/${mode}.json: unknown key ${k}`);
+  for (const k of ALL_KEYS) if (!keys.includes(k)) errors.push(`tokens/${mode}.json: missing ${k}`);
 }
 
-/* ---------- Color math: sRGB <-> OKLab ---------- */
+/* ---------- Color Math: sRGB <-> OKLab ---------- */
 const toLinear = v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
 const toGamma = v => (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -79,82 +84,138 @@ const fromOklab = ([L, A, B]) => {
 const mix = (a, b, t) => { const [x, y] = [oklab(a), oklab(b)]; return fromOklab(x.map((v, i) => v + (y[i] - v) * t)); };
 const hue = hex => { const [, a, b] = oklab(hex); return (Math.atan2(b, a) * 180 / Math.PI + 360) % 360; };
 const hueGap = (a, b) => { const d = Math.abs(hue(a) - hue(b)); return Math.min(d, 360 - d); };
+const lum = hex => { const [r, g, b] = rgb(hex).map(toLinear); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const pascal = s => s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
 
-// Increased Contrast, for keys a theme leaves out: secondary text steps up one level,
-// separators take the next stronger line, the model color moves 25% toward ink.
-const deriveHC = t => ({
-  'ink-2': mix(t['ink-2'], t.ink, .5), 'ink-3': t['ink-2'],
-  line: t['line-2'], 'line-2': t.control, control: mix(t.control, t.ink, .25),
-  jade: mix(t.jade, t.ink, .25), 'jade-wave': mix(t['jade-wave'], t.ink, .25),
+const deriveSurfaceHC = s => ({
+  'ink-2': mix(s['ink-2'], s.ink, .5),
+  'ink-3': s['ink-2'],
+  line: s['line-2'],
+  'line-2': s.control,
+  control: mix(s.control, s.ink, .25),
 });
 
-const pascal = s => s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
-const themes = readdirSync(new URL('tokens/themes/', root)).filter(f => f.endsWith('.json')).map(file => {
-  const id = file.slice(0, -'.json'.length), where = `tokens/themes/${file}`;
-  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) errors.push(`${where}: the ID must be lowercase words joined by hyphens`);
+const deriveAccentHC = (a, isDark) => ({
+  jade: mix(a.jade, isDark ? '#FFFFFF' : '#000000', .22),
+  'jade-wave': mix(a['jade-wave'], isDark ? '#FFFFFF' : '#000000', .22),
+  'jade-fill': mix(a['jade-fill'], '#000000', .14),
+});
+
+const pickKeys = (obj, allowed) => Object.fromEntries(allowed.map(k => [k, obj[k]]));
+
+/* ---------- Load Surfaces ---------- */
+const surfaces = readdirSync(new URL('tokens/surfaces/', root)).filter(f => f.endsWith('.json')).map(file => {
+  const id = file.slice(0, -'.json'.length), where = `tokens/surfaces/${file}`;
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) errors.push(`${where}: ID must be lowercase hyphenated`);
   const doc = readJSON(where), meta = doc.$extensions?.minicpm ?? {};
   for (const k of ['name', 'nameEn', 'order', 'surfaces']) if (meta[k] === undefined) errors.push(`${where}: missing $extensions.minicpm.${k}`);
-  if (meta.surfaces !== undefined && !SURFACES.includes(meta.surfaces)) errors.push(`${where}: surfaces must be ${SURFACES.join(' or ')}`);
+  if (meta.surfaces !== undefined && !SURFACE_MODES.includes(meta.surfaces)) errors.push(`${where}: surfaces must be ${SURFACE_MODES.join(' or ')}`);
   if (meta.order !== undefined && !Number.isInteger(meta.order)) errors.push(`${where}: order must be an integer`);
-  for (const group of Object.keys(doc)) if (!group.startsWith('$') && !MODES.includes(group)) errors.push(`${where}: unknown group ${group}; use ${MODES.join(', ')}`);
+  for (const group of Object.keys(doc)) if (!group.startsWith('$') && !MODES.includes(group)) errors.push(`${where}: unknown group ${group}`);
   const given = Object.fromEntries(MODES.map(m => [m, flat(doc[m])]));
   for (const [mode, values] of Object.entries(given)) {
     for (const [k, v] of Object.entries(values)) {
-      if (LOCKED.includes(k)) errors.push(`${where}: ${mode}.${k} is a signal color and is the same in every theme`);
-      else if (!THEMEABLE.includes(k)) errors.push(`${where}: ${mode}.${k} is not a themeable key`);
-      else if (!/^#[0-9A-Fa-f]{6}$/.test(v)) errors.push(`${where}: ${mode}.${k} must be an opaque #RRGGBB color, got ${v}`);
+      if (!SURFACE_KEYS.includes(k)) errors.push(`${where}: ${mode}.${k} is not a surface key`);
+      else if (!/^#[0-9A-Fa-f]{6}$/.test(v)) errors.push(`${where}: ${mode}.${k} must be opaque #RRGGBB, got ${v}`);
     }
   }
-  const own = mode => Object.fromEntries(Object.entries(given[mode]).filter(([k]) => THEMEABLE.includes(k)));
-  const l = { ...light, ...own('light') }, d = { ...dark, ...own('dark') };
-  const values = { light: l, dark: d, 'light-hc': { ...l, ...deriveHC(l), ...own('light-hc') }, 'dark-hc': { ...d, ...deriveHC(d), ...own('dark-hc') } };
+  const own = mode => Object.fromEntries(Object.entries(given[mode]).filter(([k]) => SURFACE_KEYS.includes(k)));
+  const l = { ...pickKeys(light, SURFACE_KEYS), ...own('light') };
+  const d = { ...pickKeys(dark, SURFACE_KEYS), ...own('dark') };
+  const values = {
+    light: l,
+    dark: d,
+    'light-hc': { ...l, ...deriveSurfaceHC(l), ...own('light-hc') },
+    'dark-hc': { ...d, ...deriveSurfaceHC(d), ...own('dark-hc') },
+  };
   return { id, prefix: pascal(id), name: meta.name, nameEn: meta.nameEn, order: meta.order, surfaces: meta.surfaces, description: doc.$description ?? '', values };
 }).sort((a, b) => a.order - b.order);
 
-const fallback = themes.find(t => t.id === DEFAULT_THEME);
-if (!fallback) errors.push(`tokens/themes/${DEFAULT_THEME}.json is missing; it is the default and the fallback`);
-for (const [i, t] of themes.entries()) if (themes.findIndex(u => u.order === t.order) !== i) errors.push(`tokens/themes/${t.id}.json: order ${t.order} is already used`);
+/* ---------- Load Accents ---------- */
+const accents = readdirSync(new URL('tokens/accents/', root)).filter(f => f.endsWith('.json')).map(file => {
+  const id = file.slice(0, -'.json'.length), where = `tokens/accents/${file}`;
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) errors.push(`${where}: ID must be lowercase hyphenated`);
+  const doc = readJSON(where), meta = doc.$extensions?.minicpm ?? {};
+  for (const k of ['name', 'nameEn', 'order']) if (meta[k] === undefined) errors.push(`${where}: missing $extensions.minicpm.${k}`);
+  if (meta.order !== undefined && !Number.isInteger(meta.order)) errors.push(`${where}: order must be an integer`);
+  for (const group of Object.keys(doc)) if (!group.startsWith('$') && !MODES.includes(group)) errors.push(`${where}: unknown group ${group}`);
+  const given = Object.fromEntries(MODES.map(m => [m, flat(doc[m])]));
+  for (const [mode, values] of Object.entries(given)) {
+    for (const [k, v] of Object.entries(values)) {
+      if (!ACCENT_KEYS.includes(k)) errors.push(`${where}: ${mode}.${k} is not an accent key`);
+      else if (!/^#[0-9A-Fa-f]{6}$/.test(v)) errors.push(`${where}: ${mode}.${k} must be opaque #RRGGBB, got ${v}`);
+    }
+  }
+  const own = mode => Object.fromEntries(Object.entries(given[mode]).filter(([k]) => ACCENT_KEYS.includes(k)));
+  const l = { ...pickKeys(light, ACCENT_KEYS), ...own('light') };
+  const d = { ...pickKeys(dark, ACCENT_KEYS), ...own('dark') };
+  const values = {
+    light: l,
+    dark: d,
+    'light-hc': { ...l, ...deriveAccentHC(l, false), ...own('light-hc') },
+    'dark-hc': { ...d, ...deriveAccentHC(d, true), ...own('dark-hc') },
+  };
+  return { id, prefix: pascal(id), name: meta.name, nameEn: meta.nameEn, order: meta.order, description: doc.$description ?? '', values };
+}).sort((a, b) => a.order - b.order);
 
-/* ---------- Checks ---------- */
-const lum = hex => { const [r, g, b] = rgb(hex).map(toLinear); return .2126 * r + .7152 * g + .0722 * b; };
-const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const defaultSurface = surfaces.find(s => s.id === DEFAULT_SURFACE);
+const defaultAccent = accents.find(a => a.id === DEFAULT_ACCENT);
+if (!defaultSurface) errors.push(`tokens/surfaces/${DEFAULT_SURFACE}.json is missing`);
+if (!defaultAccent) errors.push(`tokens/accents/${DEFAULT_ACCENT}.json is missing`);
+for (const [i, s] of surfaces.entries()) if (surfaces.findIndex(u => u.order === s.order) !== i) errors.push(`tokens/surfaces/${s.id}.json: duplicate order ${s.order}`);
+for (const [i, a] of accents.entries()) if (accents.findIndex(u => u.order === a.order) !== i) errors.push(`tokens/accents/${a.id}.json: duplicate order ${a.order}`);
+
+/* ---------- Contrast & OKLCH Hue Checks across Full Cartesian Product ---------- */
 const TEXT = 4.5, GRAPHIC = 3;
 const PAIRS = [
-  ['ink', 'surface', TEXT], ['ink-2', 'surface', TEXT], ['ink-3', 'surface', TEXT], ['ink-3', 'chrome', TEXT], ['ink-3', 'raised', TEXT], ['ink-3', 'sunken', TEXT],
+  ['ink', 'surface', TEXT], ['ink-2', 'surface', TEXT], ['ink-3', 'surface', TEXT],
+  ['ink-3', 'chrome', TEXT], ['ink-3', 'raised', TEXT], ['ink-3', 'sunken', TEXT],
   ['ink', 'user-bubble', TEXT], ['ink-2', 'amber-soft', TEXT], ['ink-2', 'cinnabar-soft', TEXT], ['ink-2', 'jade-soft', TEXT],
-  ['jade', 'surface', TEXT], ['jade', 'jade-soft', TEXT], ['on-jade', 'jade', TEXT], ['cinnabar', 'surface', TEXT], ['cinnabar', 'cinnabar-soft', TEXT], ['on-cinnabar', 'cinnabar', TEXT], ['amber', 'amber-soft', TEXT],
-  ['jade-wave', 'surface', GRAPHIC], ['you-wave', 'surface', GRAPHIC], ['amber', 'surface', GRAPHIC], ['control', 'surface', GRAPHIC], ['control', 'raised', GRAPHIC],
+  ['jade', 'surface', TEXT], ['jade', 'raised', TEXT], ['jade', 'jade-soft', TEXT], ['on-jade', 'jade-fill', TEXT],
+  ['cinnabar', 'surface', TEXT], ['cinnabar', 'raised', TEXT], ['cinnabar', 'cinnabar-soft', TEXT], ['on-cinnabar', 'cinnabar-fill', TEXT],
+  ['amber', 'amber-soft', TEXT],
+  ['jade-wave', 'surface', GRAPHIC], ['you-wave', 'surface', GRAPHIC], ['amber', 'surface', GRAPHIC],
+  ['control', 'surface', GRAPHIC], ['control', 'raised', GRAPHIC],
   ['chart-blue', 'surface', GRAPHIC], ['chart-blue', 'raised', GRAPHIC],
   ['chart-violet', 'surface', GRAPHIC], ['chart-violet', 'raised', GRAPHIC],
   ['chart-sage', 'surface', GRAPHIC], ['chart-sage', 'raised', GRAPHIC],
   ['chart-slate', 'surface', GRAPHIC], ['chart-slate', 'raised', GRAPHIC],
 ];
 
-// The model color must not read as a signal: OKLCH hue at least this far from cinnabar and amber.
 const HUE = { cinnabar: 60, amber: 40 };
+const lockedByMode = {
+  light: pickKeys(light, LOCKED_KEYS),
+  dark: pickKeys(dark, LOCKED_KEYS),
+  'light-hc': pickKeys(light, LOCKED_KEYS),
+  'dark-hc': pickKeys(dark, LOCKED_KEYS),
+};
 
 let checked = 0, closest = null;
-const contrast = (label, t) => {
+const checkPalette = (label, t) => {
   for (const [fg, bg, min] of PAIRS) {
     checked++;
     const r = ratio(t[fg], t[bg]);
-    if (r < min) errors.push(`${label}: ${fg} on ${bg} is ${r.toFixed(2)}, needs ${min}`);
+    if (r < min) errors.push(`${label}: ${fg} (${t[fg]}) on ${bg} (${t[bg]}) is ${r.toFixed(2)}, needs ${min}`);
+  }
+  for (const key of ['jade', 'jade-fill', 'jade-wave', 'chart-blue', 'chart-violet', 'chart-sage']) {
+    for (const [signal, min] of Object.entries(HUE)) {
+      if (key.startsWith('chart-') && signal === 'amber') continue;
+      const gap = hueGap(t[key], t[signal]);
+      if (gap < min) errors.push(`${label}: ${key} hue is ${gap.toFixed(0)}° from ${signal}, needs ${min}°`);
+      if (!closest || gap - min < closest.gap - closest.min) closest = { label, key, signal, gap, min };
+    }
   }
 };
-contrast('tokens/light.json', light);
-contrast('tokens/dark.json', dark);
+
+checkPalette('tokens/light.json', light);
+checkPalette('tokens/dark.json', dark);
 const baseChecked = checked;
-for (const t of themes) {
-  for (const mode of MODES) {
-    const v = t.values[mode], label = `${t.id} ${mode}`;
-    contrast(label, v);
-    for (const key of ['jade', 'jade-wave', 'chart-blue', 'chart-violet', 'chart-sage']) {
-      for (const [signal, min] of Object.entries(HUE)) {
-        if (key.startsWith('chart-') && signal === 'amber') continue;
-        const gap = hueGap(v[key], v[signal]);
-        if (gap < min) errors.push(`${label}: ${key} hue is ${gap.toFixed(0)}° from ${signal}, needs ${min}°`);
-        if (!closest || gap - min < closest.gap - closest.min) closest = { label, key, signal, gap, min };
-      }
+for (const s of surfaces) {
+  for (const a of accents) {
+    for (const mode of MODES) {
+      const merged = { ...s.values[mode], ...a.values[mode], ...lockedByMode[mode] };
+      checkPalette(`${s.id}+${a.id} ${mode}`, merged);
     }
   }
 }
@@ -175,63 +236,129 @@ const colorset = v => `${JSON.stringify({
   info: { author: 'xcode', version: 1 },
 }, null, 2)}\n`;
 const FOLDER = `${JSON.stringify({ info: { author: 'xcode', version: 1 } }, null, 2)}\n`;
-const ROOT_COLORS = { AccentColor: 'jade', JadeWave: 'jade-wave', JadeSoft: 'jade-soft', OnJade: 'on-jade', Cinnabar: 'cinnabar', CinnabarSoft: 'cinnabar-soft', OnCinnabar: 'on-cinnabar', Amber: 'amber', AmberSoft: 'amber-soft', YouWave: 'you-wave', Overlap: 'overlap', UserBubble: 'user-bubble', ChartBlue: 'chart-blue', ChartViolet: 'chart-violet', ChartSage: 'chart-sage', ChartSlate: 'chart-slate' };
+
+const ROOT_COLORS = {
+  AccentColor: 'jade-fill',
+  Cinnabar: 'cinnabar',
+  CinnabarFill: 'cinnabar-fill',
+  CinnabarSoft: 'cinnabar-soft',
+  OnCinnabar: 'on-cinnabar',
+  Amber: 'amber',
+  AmberSoft: 'amber-soft',
+  Overlap: 'overlap',
+  ChartBlue: 'chart-blue',
+  ChartViolet: 'chart-violet',
+  ChartSage: 'chart-sage',
+  ChartSlate: 'chart-slate',
+};
 
 const swiftString = s => JSON.stringify(s);
 const swiftCase = key => { const p = pascal(key); return p[0].toLowerCase() + p.slice(1); };
-const others = themes.filter(t => t !== fallback);
-const nameResource = t => `LocalizedStringResource(${swiftString(`theme.${t.id}`)}, defaultValue: ${swiftString(t.name)}, bundle: .atURL(Bundle.module.bundleURL), comment: ${swiftString(`Theme name. English: ${t.nameEn}. ${t.description}`)})`;
+const surfaceNameResource = s => `LocalizedStringResource(${swiftString(`surface.${s.id}`)}, defaultValue: ${swiftString(s.name)}, bundle: .atURL(Bundle.module.bundleURL), comment: ${swiftString(`Surface name. English: ${s.nameEn}. ${s.description}`)})`;
+const accentNameResource = a => `LocalizedStringResource(${swiftString(`accent.${a.id}`)}, defaultValue: ${swiftString(a.name)}, bundle: .atURL(Bundle.module.bundleURL), comment: ${swiftString(`Model accent name. English: ${a.nameEn}. ${a.description}`)})`;
 
-const themeCatalogSwift = `// Generated by tools/tokens.mjs from tokens/themes/*.json. Do not edit.
-// Prefs store only the theme ID. The colors are in the design package Asset Catalog under Themes/.
+const themeCatalogSwift = `// Generated by tools/tokens.mjs from tokens/surfaces/*.json and tokens/accents/*.json. Do not edit.
+// Prefs store surfaceID and accentID separately. Asset Catalog holds Surfaces/ and Accents/.
 
-/// Where a theme's content-layer backgrounds come from. \`system\` uses the system backgrounds instead of theme paper.
+/// Whether content-layer backgrounds use macOS native system chrome (\`system\`) or custom reading paper (\`theme\`).
 public enum ThemeSurfaces: String, Sendable {
     case theme, system
 }
 
-/// The colors a theme may change. The raw value is the asset-name suffix. The \`jade\` names are historical: they mean the model color.
-public enum ThemeRole: String, CaseIterable, Sendable {
-${THEMEABLE.map(k => `    case ${swiftCase(k)} = ${swiftString(pascal(k))}`).join('\n')}
+/// Colors owned by the 3 surface tiers (Native / Xuan Paper / Lab).
+public enum SurfaceRole: String, CaseIterable, Sendable {
+${SURFACE_KEYS.map(k => `    case ${swiftCase(k)} = ${swiftString(pascal(k))}`).join('\n')}
 }
 
-public struct Theme: Identifiable, Hashable, Sendable {
+/// Colors owned by the 4 model accents (Celadon / Indigo / Wisteria / Cerulean).
+/// \`jade\` is foreground text/icon accent; \`jadeFill\` is deep saturated solid button fill paired with white \`onJade\`.
+public enum AccentRole: String, CaseIterable, Sendable {
+${ACCENT_KEYS.map(k => `    case ${swiftCase(k)} = ${swiftString(pascal(k))}`).join('\n')}
+}
+
+public struct SurfaceTheme: Identifiable, Hashable, Sendable {
     public let id: String
     public let order: Int
     public let surfaces: ThemeSurfaces
     let assetPrefix: String
 
-    /// The Asset Catalog color name, for example \`${pascal(DEFAULT_THEME)}Surface\`.
-    public func assetName(_ role: ThemeRole) -> String { assetPrefix + role.rawValue }
+    public func assetName(_ role: SurfaceRole) -> String { "Surface" + assetPrefix + role.rawValue }
 }
 
-public enum ThemeCatalog {
-    public static let defaultID = ${swiftString(DEFAULT_THEME)}
+public struct ModelAccent: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let order: Int
+    let assetPrefix: String
 
-    /// Sorted by \`order\`. Settings show this list; no view keeps its own.
-    public static let all: [Theme] = [
-${themes.map(t => `        Theme(id: ${swiftString(t.id)}, order: ${t.order}, surfaces: .${t.surfaces}, assetPrefix: ${swiftString(t.prefix)}),`).join('\n')}
+    public func assetName(_ role: AccentRole) -> String { "Accent" + assetPrefix + role.rawValue }
+}
+
+public enum SurfaceCatalog {
+    public static let defaultID = ${swiftString(DEFAULT_SURFACE)}
+
+    public static let all: [SurfaceTheme] = [
+${surfaces.map(s => `        SurfaceTheme(id: ${swiftString(s.id)}, order: ${s.order}, surfaces: .${s.surfaces}, assetPrefix: ${swiftString(s.prefix)}),`).join('\n')}
     ]
 
-    static let fallback = Theme(id: ${swiftString(DEFAULT_THEME)}, order: ${fallback?.order ?? 0}, surfaces: .${fallback?.surfaces ?? 'theme'}, assetPrefix: ${swiftString(pascal(DEFAULT_THEME))})
+    static let fallback = SurfaceTheme(id: ${swiftString(DEFAULT_SURFACE)}, order: ${defaultSurface?.order ?? 1}, surfaces: .${defaultSurface?.surfaces ?? 'system'}, assetPrefix: ${swiftString(pascal(DEFAULT_SURFACE))})
 
-    /// An ID this version does not know, say one saved by a newer version, shows the default theme.
-    /// The caller keeps the stored ID, so the theme comes back after upgrading again.
-    public static func resolve(_ id: String?) -> Theme {
+    public static func resolve(_ id: String?) -> SurfaceTheme {
         all.first { $0.id == id } ?? fallback
+    }
+}
+
+public enum ModelAccentCatalog {
+    public static let defaultID = ${swiftString(DEFAULT_ACCENT)}
+
+    public static let all: [ModelAccent] = [
+${accents.map(a => `        ModelAccent(id: ${swiftString(a.id)}, order: ${a.order}, assetPrefix: ${swiftString(a.prefix)}),`).join('\n')}
+    ]
+
+    static let fallback = ModelAccent(id: ${swiftString(DEFAULT_ACCENT)}, order: ${defaultAccent?.order ?? 1}, assetPrefix: ${swiftString(pascal(DEFAULT_ACCENT))})
+
+    public static func resolve(_ id: String?) -> ModelAccent {
+        all.first { $0.id == id } ?? fallback
+    }
+}
+
+/// Legacy compatibility bridge from older coupled 6-theme IDs (e.g. \`celadon\`, \`wisteria\`, \`lab\`).
+public enum ThemeCatalog {
+    public static let defaultID = ${swiftString(DEFAULT_SURFACE)}
+
+    public static func migrateLegacyThemeID(_ legacyID: String?) -> (surfaceID: String, accentID: String) {
+        switch legacyID {
+        case "xuan": return ("xuan", "indigo")
+        case "lab": return ("lab", "cerulean")
+        case "indigo": return ("plain", "indigo")
+        case "wisteria": return ("plain", "wisteria")
+        case "celadon": return ("plain", "celadon")
+        case "plain": return ("plain", "celadon")
+        default: return (SurfaceCatalog.defaultID, ModelAccentCatalog.defaultID)
+        }
     }
 }
 `;
 
-const themeNamesSwift = `// Generated by tools/tokens.mjs from tokens/themes/*.json. Do not edit.
+const otherSurfaces = surfaces.filter(s => s !== defaultSurface);
+const otherAccents = accents.filter(a => a !== defaultAccent);
+
+const themeNamesSwift = `// Generated by tools/tokens.mjs from tokens/surfaces/*.json and tokens/accents/*.json. Do not edit.
 import Foundation
 
-extension Theme {
-    /// Literal keys, so Xcode extracts them into Localizable.xcstrings. An unknown ID shows the default theme's name.
+extension SurfaceTheme {
     public var name: LocalizedStringResource {
         switch id {
-${others.map(t => `        case ${swiftString(t.id)}: ${nameResource(t)}`).join('\n')}
-        default: ${fallback ? nameResource(fallback) : 'LocalizedStringResource(stringLiteral: id)'}
+${otherSurfaces.map(s => `        case ${swiftString(s.id)}: ${surfaceNameResource(s)}`).join('\n')}
+        default: ${defaultSurface ? surfaceNameResource(defaultSurface) : 'LocalizedStringResource(stringLiteral: id)'}
+        }
+    }
+}
+
+extension ModelAccent {
+    public var name: LocalizedStringResource {
+        switch id {
+${otherAccents.map(a => `        case ${swiftString(a.id)}: ${accentNameResource(a)}`).join('\n')}
+        default: ${defaultAccent ? accentNameResource(defaultAccent) : 'LocalizedStringResource(stringLiteral: id)'}
         }
     }
 }
@@ -253,27 +380,39 @@ const MAC_ASSETS = layout.macAssetsDir.replace(/\/?$/, '/');
 const names = new Set();
 for (const [name, key] of Object.entries(ROOT_COLORS)) {
   names.add(name);
-  const hc = THEMEABLE.includes(key) && fallback ? { 'light-hc': fallback.values['light-hc'][key], 'dark-hc': fallback.values['dark-hc'][key] } : {};
+  const hc = ACCENT_KEYS.includes(key) && defaultAccent
+    ? { 'light-hc': defaultAccent.values['light-hc'][key], 'dark-hc': defaultAccent.values['dark-hc'][key] }
+    : {};
   const text = colorset({ light: light[key], dark: dark[key], ...hc });
   write(`${UI_ASSETS}${name}.colorset/Contents.json`, text);
-  // AppKit draws white labels and icons over AccentColor in selected sidebar and table rows, in dark mode too.
-  // The dark model color is a light tone (#5ADBB8), which drops white-text contrast to ~1.65:1, so the macOS app
-  // keeps the light-mode value (#0B6E5B, ~6.06:1) in both appearances. SwiftUI controls still read the active
-  // theme palette through the theme environment.
-  if (name === 'AccentColor') write(`${MAC_ASSETS}${name}.colorset/Contents.json`, colorset({ light: light[key], dark: light[key], ...(hc['light-hc'] ? { 'light-hc': hc['light-hc'], 'dark-hc': hc['light-hc'] } : {}) }));
+  if (name === 'AccentColor') write(`${MAC_ASSETS}${name}.colorset/Contents.json`, text);
 }
+
 write(`${UI_ASSETS}Contents.json`, FOLDER);
 write(`${MAC_ASSETS}Contents.json`, FOLDER);
-write(`${UI_ASSETS}Themes/Contents.json`, FOLDER);
-for (const t of themes) {
-  write(`${UI_ASSETS}Themes/${t.prefix}/Contents.json`, FOLDER);
-  for (const key of THEMEABLE) {
-    const name = t.prefix + pascal(key);
-    if (names.has(name)) errors.push(`tokens/themes/${t.id}.json: asset name ${name} is already used; rename the theme`);
+write(`${UI_ASSETS}Surfaces/Contents.json`, FOLDER);
+write(`${UI_ASSETS}Accents/Contents.json`, FOLDER);
+
+for (const s of surfaces) {
+  write(`${UI_ASSETS}Surfaces/${s.prefix}/Contents.json`, FOLDER);
+  for (const key of SURFACE_KEYS) {
+    const name = 'Surface' + s.prefix + pascal(key);
+    if (names.has(name)) errors.push(`tokens/surfaces/${s.id}.json: duplicate asset name ${name}`);
     names.add(name);
-    write(`${UI_ASSETS}Themes/${t.prefix}/${name}.colorset/Contents.json`, colorset(Object.fromEntries(MODES.map(m => [m, t.values[m][key]]))));
+    write(`${UI_ASSETS}Surfaces/${s.prefix}/${name}.colorset/Contents.json`, colorset(Object.fromEntries(MODES.map(m => [m, s.values[m][key]]))));
   }
 }
+
+for (const a of accents) {
+  write(`${UI_ASSETS}Accents/${a.prefix}/Contents.json`, FOLDER);
+  for (const key of ACCENT_KEYS) {
+    const name = 'Accent' + a.prefix + pascal(key);
+    if (names.has(name)) errors.push(`tokens/accents/${a.id}.json: duplicate asset name ${name}`);
+    names.add(name);
+    write(`${UI_ASSETS}Accents/${a.prefix}/${name}.colorset/Contents.json`, colorset(Object.fromEntries(MODES.map(m => [m, a.values[m][key]]))));
+  }
+}
+
 write(layout.themeCatalogSwift, themeCatalogSwift);
 write(layout.themeNamesSwift, themeNamesSwift);
 
@@ -283,18 +422,23 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`contrast: ${checked} pairs pass (default ${baseChecked}, then ${themes.length} themes × ${MODES.length} modes)`);
-if (closest) console.log(`hue: closest model color is ${closest.label} ${closest.key}, ${closest.gap.toFixed(0)}° from ${closest.signal} (needs ${closest.min}°)`);
+console.log(`contrast: ${checked} pairs pass (default ${baseChecked}, then ${surfaces.length} surfaces × ${accents.length} accents × ${MODES.length} modes)`);
+if (closest) console.log(`hue: closest model/chart color is ${closest.label} ${closest.key}, ${closest.gap.toFixed(0)}° from ${closest.signal} (needs ${closest.min}°)`);
 
 if (exportMacOSDir) {
   const destRoot = pathToFileURL(resolve(exportMacOSDir) + '/');
   rmSync(new URL(`${UI_ASSETS}Themes/`, destRoot), { recursive: true, force: true });
+  rmSync(new URL(`${UI_ASSETS}Surfaces/`, destRoot), { recursive: true, force: true });
+  rmSync(new URL(`${UI_ASSETS}Accents/`, destRoot), { recursive: true, force: true });
+  for (const stale of ['JadeSoft', 'JadeWave', 'OnJade', 'YouWave', 'UserBubble']) {
+    rmSync(new URL(`${UI_ASSETS}${stale}.colorset/`, destRoot), { recursive: true, force: true });
+  }
   for (const [path, text] of out) {
     const url = new URL(path, destRoot);
     mkdirSync(new URL('.', url), { recursive: true });
     writeFileSync(url, text);
   }
-  console.log(`exported ${Object.keys(ROOT_COLORS).length} root and ${themes.length * THEMEABLE.length} theme colorsets + 2 Swift files to ${resolve(exportMacOSDir)}`);
+  console.log(`exported ${Object.keys(ROOT_COLORS).length} root, ${surfaces.length * SURFACE_KEYS.length} surface, and ${accents.length * ACCENT_KEYS.length} accent colorsets + 2 Swift files to ${resolve(exportMacOSDir)}`);
 } else {
-  console.log(`check only: ${themes.length} themes validated cleanly (pass --export-macos <dir> to export)`);
+  console.log(`check only: ${surfaces.length} surfaces × ${accents.length} accents validated cleanly (pass --export-macos <dir> to export)`);
 }

@@ -1,0 +1,11 @@
+{
+  "$description": "macOS 26+ 原生中性底面，与系统侧栏与 Liquid Glass 零色温断层（默认）",
+  "$extensions": {
+    "minicpm": {
+      "name": "原生",
+      "nameEn": "Native",
+      "order": 1,
+      "surfaces": "system"
+    }
+  }
+}

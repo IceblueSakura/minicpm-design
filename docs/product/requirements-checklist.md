@@ -22,8 +22,8 @@
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
 | 总体视觉气质与“纸与器” | 「现代文房纸器 × Apple 原生工具 × 安静精密仪器」；功能层用 `.ultraThinMaterial`，内容层用不透底主题纸面；放松像素级微约束 | — | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 |
-| 色彩语义与 780 组门禁 | 青瓷（模型）、墨（你与正文）、朱砂（专锁采集与高风险）、琥珀（待确认/低把握核验）、4 枚锁定图表色；`node tools/tokens.mjs` 全量校验通过后单向导出 | `L1` | [design-system.md](../style/design-system.md) | 已定版 |
-| 6 套主题与强调色同步 | `plain` / `celadon`（默认）/ `xuan` / `indigo` / `wisteria` / `lab`；模型色不走系统 `tint` 防与朱砂冲突；系统多色强调色联动 | `L1` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 · 强调色切换 **[待实测]** |
+| 色彩语义与 1,600 组门禁 | 青瓷/靛蓝/紫藤/海青（模型前景色 + 深色沉稳实心按钮填充）、墨（你与中性气泡）、朱砂（专锁采集与高风险，Liquid Glass 上采用内嵌采集点/通道胶囊不叠硬边框）、琥珀（待确认/低把握核验）、4 枚锁定图表色；`node tools/tokens.mjs` 全量校验通过后单向导出 | `L1` | [design-system.md](../style/design-system.md) | 已定版 |
+| 3 档表面 × 4 档模型强调色 | `plain` 原生（默认，深色原生炭灰）/ `xuan` 宣纸 / `lab` 实验台 × `celadon` 青瓷（默认）/ `indigo` 靛蓝 / `wisteria` 紫藤 / `cerulean` 海青；模型色不走系统 `tint` 防与朱砂冲突；系统多色强调色联动 | `L1` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 · 强调色切换 **[待实测]** |
 | 标志图形与双轨波形 | 静态十短线品牌标（上五墨下五青瓷）；左→右时间轴双轨波形，重叠铺 `overlap`；23 张真机 Retina 渲染基线 | `L1` `L5` | [design-system.md](../style/design-system.md) · [renders/README.md](../platforms/macos/style/renders/README.md) | 已定版 |
 | 纯端侧白话、双语与合规句式 | 无感叹号/卖萌/道歉；技术词仅作可隐藏小字旁注；聚焦 `zh-Hans` + `en` 双语（繁中留待社区扩展）；必留合规句式完整不拆拼 | `I1` | [copy-i18n.md](../style/copy-i18n.md) | 已定版 |
 | 轻量随包字体与系统正文切换 | 仅随包轻量代码块字体 JetBrains Mono（SIL OFL）；回答正文走 macOS 原生无衬线/衬线（及本机已装字体）切换，不捆绑大体积中文字体包 | — | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 · OFL 展示 **[待实测]** |
@@ -34,11 +34,11 @@
 
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
-| 五类原生表面与轻浮层协同 | 非抢焦伴侣浮条 `NSPanel`（闲置隐藏、默认起干净新速问不串主窗上下文、失焦绑定活跃实时守 `L1`）、菜单栏 `MenuBarExtra`、极简双栏主窗（无右侧检查器边栏）、`⌥⌘P` 独立诊断与性能窗、`⌘,` 均衡 8 页设置窗、以及原帧灯箱/独立脱敏轻浮窗 | `L1` `I8` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 全屏空间置顶 **[待实测]** |
+| 五类原生表面与轻浮层协同 | Raycast 式非抢焦伴侣浮条 `NSPanel`（闲置隐藏、默认干净新速问带 `⌘K` 模型胶囊、失焦绑定活跃实时守 `L1`）、菜单栏 `MenuBarExtra`、单层原生 Toolbar 极简双栏主窗（侧栏顶置新建/临时，无右侧检查器与第二层顶栏）、`⌥⌘P` 活动监视器风格独立诊断窗、`⌘,` 均衡 8 页设置窗、首次欢迎页/应用锁遮蔽页与原帧灯箱/独立脱敏轻浮窗 | `L1` `I8` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 全屏空间置顶 **[待实测]** |
 | 极简防冲突快捷键（Keymap） | 全局仅「干净唤起 HUD」配默认键 `⇧⌘L`（可改），附现场唤起/短时音频回录等其余全局动作默认全部不绑定；窗内走 macOS 标准键（`⌘N` / `⌘K` / `⌥⌘P` / `⌘,` / `⌘V`） | `L1` `I5` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
 | 唯一对话容器与轻量操作 | 统一底栏平滑切入/退出实时；`对话 \| 流图` 双视图；**快答 / 深思混合切换（`MiniCPM5` `<think>` 折叠）**、编辑重问、重新生成、单轮换模型重答、引用追问、结果另存为 | `I4` `I12` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
 | 九类交互状态空间与横幅优先级 | 空态/准备加载/活跃执行/待确认/局部中断/降级边界/权限离线/可恢复错误/锁定遮蔽全覆盖；11 级全序状态横幅一次只显示最高一条 | `I1`–`I8` `L1`–`L5` | [information-architecture.md](information-architecture.md) · [state-and-invariants.md](state-and-invariants.md) | 已定版 |
-| 均衡 8 页原生设置结构 | `通用` / `外观` / `声音与人设` / `实时与回录` / `模型与运行（含完整模型库、自动释放与折叠高级参数）` / `隐私与安全` / `数据与同步` / `关于` | `I1`–`I12` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
+| 均衡 8 页原生设置结构 | `通用` / `外观` / `声音与人设` / `实时会话` / `模型与运行（含完整模型库、自动释放与折叠高级参数）` / `隐私与安全` / `数据与同步` / `关于` | `I1`–`I12` | [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 |
 | 附件预处理与排队重试 | 附件预处理失败绝不跳过附件仅发纯文字；破坏性切换必经排空 + 最多排队 1 条消息；`retrySend(itemID)` 仅重跑指定失败项 | `I4` | [state-and-invariants.md](state-and-invariants.md) | 已定版 |
 
 ---
@@ -107,7 +107,7 @@
 
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
-| 极简主窗微提示与独立诊断窗分工 | 取消主窗右侧检查器边栏，主窗仅留极克制的少量实时细节微提示（落位与字段 `[待定 / 随引擎遥测能力演进]`）；深度 RAM/UMA、多阶段耗时瀑布、KV/热档时序与脱敏诊断包统一收口至 `⌥⌘P` 独立诊断与性能窗；设置内三档运行方式与折叠高级参数 | `I4` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 结构已定 · 主窗微提示 **[待定 / 随引擎遥测能力演进]** |
+| 极简主窗弱提示与活动监视器诊断窗分工 | 取消主窗右侧检查器边栏，主窗默认 0 跳动数字，可按需分别开启极简静态「上下文占用小圆环（Codex 风格）」与「输入框底部极细负载色线（Flyme/MIUI 风格）」；深度 RAM/UMA、分进程占用、多阶段耗时瀑布、KV/热档时序与脱敏诊断包（具体清单 `[待定]`）统一收口至 `⌥⌘P` 独立诊断与性能窗；设置内三档运行方式与折叠高级参数 | `I4` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 诊断包清单 **[待定 / 随引擎遥测能力演进]** |
 | 统一数值口径与真值诚实 | 严格区分预估内存 / 实测 `phys_footprint`（模拟态标模拟）/ 磁盘占用；缺失指标直接省略绝不补 `0`；纯文本模型绝不画空白音视频柱 | — | [information-architecture.md](information-architecture.md) · [design-system.md](../style/design-system.md) | 已定版 |
 | 安静精密视觉与 `Swift Charts` | 沿用当前主题纸面，严禁黑底霓虹；等宽数字、指针悬停读数、4 枚锁定低眩光图表色；伴侣浮条默认不显示性能数字 | `L1` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 |
 
@@ -156,7 +156,7 @@
 
 ### 开放演进项与待引擎支持项（`[待定 / ...]`、`[待引擎支持后开放]`、`[待引擎特征提取就绪 / 待实测]` 与 `[待定 / 待实测]`）
 1. **意图路由、专家切换与实时转交具体策略**（自动路由触发、单槽切换 vs LES 极速换入/局部共驻、实时中转交形态；锁死透明、手动可控与 `L4`/`I4` 底线）— [memory-agent-routing.md](memory-agent-routing.md#3-意图路由专家切换与纯黑盒调度契约i12--待定--随-les-与引擎能力演进)
-2. **主对话窗少量实时细节微提示**（具体落位在顶栏或输入框附近，以及展示哪些极简实时字段）— [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md)
+2. **脱敏引擎诊断包完整导出字段清单**（主窗微提示已收敛为默认 0 跳动数字 + 可选上下文小圆环/输入区底缘极细负载色线；诊断包内部打包文件与遥测字段随引擎演进）— [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md)
 3. **桌面个人事务 / Agent 执行细则**（具体工具列表、授权粒度、循环步数/预算与附现场默认捕获组合）— [memory-agent-routing.md](memory-agent-routing.md#2-桌面现场与个人事务操作方向待定--随模型能力演进)
 4. **会话内长上下文召回机制**（原文检索工具、分段摘要或其他端侧友好策略）— [memory-agent-routing.md](memory-agent-routing.md#12-会话内记忆召回in-conversation-recall)
 5. **按需联网搜索具体交互与检索引擎集成**（仅锁五条高层防线）— [memory-agent-routing.md](memory-agent-routing.md#23-按需联网搜索的最小高层契约待定--随模型能力演进)

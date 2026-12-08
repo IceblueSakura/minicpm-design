@@ -14,7 +14,7 @@
   1. **混合协同（四类专才 + 原生全双工）**：图文、长文档与精准文档解析由最合适的本机专才（LES 下的 `MiniCPM5` 含快答/深思切换、`MiniCPM-V 4.7` 含录屏/视频时间戳精看、`MiniCPM-OCR`、`MiniCPM-SALA`）承接，语音/看屏/共听进入全双工（`MiniCPM-o`）；具体意图路由与专家切换策略随 LES 与引擎实测能力演进（`[待定 / 随 LES 与引擎能力演进]`），先守住模型透明、手动可控与活跃实时不被粗暴打断（`I12` / `L4`）。
   2. **完整全双工视听与声音人设**：支持预置音色与本地自定义参考音色、可单文件分享的场景人设预设、屏幕局部框选/定格圈注、Continuity Camera 实物观察、用户主动开启的系统音频共听、可选显式开启的短时纯内存音频回录（`[待实测]`），以及三路独立可调的音频留存开关。
   3. **轻量记忆、本地隐私脱敏与开放演进的个人操作**：采用类 Gemini 网页版的轻量记忆模型（少量可见可撤的全局用户偏好 + 会话内开放式按需召回）；后台语义/视觉检索（RAG / Embedding）作为 `[待确认规划 / 待团队讨论]` 留位；内置纯本机**隐私脱敏安检门**（文本一致占位 + 图片实心遮罩去 EXIF，内存态临时还原）与 macOS 系统右键快捷服务；桌面现场感知、个人事务操作与按需联网搜索的具体工具形态与授权策略保持 `[待定 / 随模型能力演进]`，先守住透明、可控、可逆与纯端侧底线。
-  4. **极简主窗 + 独立诊断性能窗**：主界面延续“现代文房纸器 × Apple 原生工具”克制留白，不设重型右侧检查器边栏，仅留极轻量细节微提示（`[待定 / 随引擎遥测能力演进]`）；深度 UMA 内存、耗时瀑布、时序曲线与脱敏诊断包导出统一收口至独立诊断与性能窗（`⌥⌘P`），缺失省略绝不补 `0`。
+  4. **极简主窗 + 活动监视器风格独立诊断窗**：主界面沿用 macOS 26+ 原生静态精致风格（单层原生工具栏、默认 0 跳动数字，可按需分别开启极简静态的上下文占用小圆环与输入框底缘极细负载色线），不设重型右侧检查器边栏；深度 UMA 内存、分进程占用、耗时瀑布、时序曲线与脱敏诊断包导出统一收口至对标活动监视器的独立诊断与性能窗（`⌥⌘P`），缺失省略绝不补 `0`。
 
 ## 树状文档导航
 
@@ -29,8 +29,8 @@ minicpm-design/
 │       └── macos/                         # 三、macOS 平台落地（深度聚焦 Apple 桌面生态）
 │           ├── style/                     #     macOS 视觉风格落点与 23 张真机定稿渲染图
 │           └── features/                  #     桌面五类原生表面与均衡 8 页设置 · Apple 生态 API 边界、公证 DMG 与黑盒引擎契约
-├── tokens/                                # DTCG 色彩、6 套主题与图表序列色权威源
-├── tools/tokens.mjs                       # 780 组对比度 / OKLCH 色相门禁校验与单向导出脚本
+├── tokens/                                # DTCG 色彩、3 档表面 × 4 档模型强调色与图表序列色权威源
+├── tools/tokens.mjs                       # 1,600 组对比度 / OKLCH 色相门禁校验与单向导出脚本
 └── refs/                                  # 上游只读参考子模块
 ```
 
@@ -38,7 +38,7 @@ minicpm-design/
 |---|---|
 | 浏览完整文档树与单一权威规则 | [docs/README.md](docs/README.md) |
 | **逐条开展端到端需求核对（能力 × 不变式 × 状态总表）** | [docs/product/requirements-checklist.md](docs/product/requirements-checklist.md) |
-| 查看视觉色调、6 套“纸与器”主题、双轨波形与精密仪器风格 | [docs/style/design-system.md](docs/style/design-system.md) |
+| 查看视觉色调、3 档表面 × 4 档模型强调色、双轨波形与精密仪器风格 | [docs/style/design-system.md](docs/style/design-system.md) |
 | 查看纯端侧白话原则、技术词旁注与双语术语表 | [docs/style/copy-i18n.md](docs/style/copy-i18n.md) |
 | 理解产品定位、五大支柱、全天旅程与永久反目标 | [docs/product/vision-and-principles.md](docs/product/vision-and-principles.md) |
 | 核对对象模型、对话容器、模型库、状态空间与四层渐进测量 | [docs/product/information-architecture.md](docs/product/information-architecture.md) |
@@ -50,7 +50,7 @@ minicpm-design/
 
 ## DTCG 色彩 Token 校验与单向同步
 
-修改 [`tokens/`](tokens/) 或 [`tokens/themes/`](tokens/themes/) 后运行以下命令校验全部 780 组对比度与 OKLCH 色相门禁，并单向导出至实现仓 `../minicpm-macos`：
+修改 [`tokens/`](tokens/)、[`tokens/surfaces/`](tokens/surfaces/) 或 [`tokens/accents/`](tokens/accents/) 后运行以下命令校验全部 1,600 组对比度与 OKLCH 色相门禁，并单向导出至实现仓 `../minicpm-macos`：
 
 ```bash
 # 仅校验全部颜色、主题对比度与 OKLCH 色相间距（不写文件）

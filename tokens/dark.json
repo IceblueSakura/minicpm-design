@@ -2,96 +2,104 @@
   "color": {
     "$type": "color",
     "chrome": {
-      "$value": "#0F1412",
-      "$description": "侧栏、详情栏等外壳底色"
+      "$value": "#232325",
+      "$description": "侧栏、工具栏等外壳底色（macOS 原生炭灰）"
     },
     "surface": {
-      "$value": "#141A18",
-      "$description": "内容底色"
+      "$value": "#1E1E20",
+      "$description": "内容底色（macOS 原生炭灰，避免 iOS 纯黑割裂）"
     },
     "raised": {
-      "$value": "#1B2320",
-      "$description": "卡片、输入框、菜单"
+      "$value": "#28282B",
+      "$description": "卡片、浮层、输入框底色"
     },
     "sunken": {
-      "$value": "#0B0F0D",
-      "$description": "悬停、代码块、次级填充"
+      "$value": "#161618",
+      "$description": "悬停、代码块、次级凹槽底色"
     },
     "ink": {
-      "$value": "#E8EDE8",
-      "$description": "正文"
+      "$value": "#F5F5F7",
+      "$description": "正文主墨"
     },
     "ink-2": {
-      "$value": "#B1BCB5",
+      "$value": "#C2C2C7",
       "$description": "次要文字"
     },
     "ink-3": {
-      "$value": "#8E9A93",
-      "$description": "辅助文字"
+      "$value": "#98989F",
+      "$description": "辅助文字与刻度"
     },
     "line": {
-      "$value": "#28322E",
-      "$description": "分隔线"
+      "$value": "#38383C",
+      "$description": "细分隔线（1/scale）"
     },
     "line-2": {
-      "$value": "#3C4843",
-      "$description": "容器描边，装饰用"
+      "$value": "#4A4A4F",
+      "$description": "容器描边"
     },
     "control": {
-      "$value": "#6B7770",
-      "$description": "开关和输入框边界，满足 3:1"
-    },
-    "jade": {
-      "$value": "#5ADBB8",
-      "$description": "模型的文字和图标；主操作"
-    },
-    "jade-wave": {
-      "$value": "#3FD0AA",
-      "$description": "模型的图形：波形、光标、开关"
-    },
-    "jade-soft": {
-      "$value": "#14332A",
-      "$description": "模型相关的浅底"
-    },
-    "on-jade": {
-      "$value": "#06231B",
-      "$description": "青瓷底上的文字"
-    },
-    "cinnabar": {
-      "$value": "#FF8466",
-      "$description": "正在采集；结束；错误"
-    },
-    "cinnabar-soft": {
-      "$value": "#3B1C15",
-      "$description": "朱砂浅底"
-    },
-    "on-cinnabar": {
-      "$value": "#2B0C05",
-      "$description": "朱砂底上的文字"
-    },
-    "amber": {
-      "$value": "#E9BE6C",
-      "$description": "注意、暂停、等待"
-    },
-    "amber-soft": {
-      "$value": "#35290F",
-      "$description": "琥珀浅底"
+      "$value": "#8E8E93",
+      "$description": "交互控件边界（满足 3:1）"
     },
     "you-wave": {
-      "$value": "#D5DDD7",
+      "$value": "#D1D1D6",
       "$description": "你的波形"
     },
     "user-bubble": {
-      "$value": "#212A27",
-      "$description": "用户消息气泡"
+      "$value": "#2C2C30",
+      "$description": "用户消息中性灰气泡"
+    },
+    "jade": {
+      "$value": "#4FD9B6",
+      "$description": "模型前景色（文字、图标与选中标识）"
+    },
+    "jade-fill": {
+      "$value": "#0E7B66",
+      "$description": "模型实心主按钮填充色（深色沉稳饱和，配纯白字）"
+    },
+    "jade-wave": {
+      "$value": "#34C7A2",
+      "$description": "模型图形与波形色"
+    },
+    "jade-soft": {
+      "$value": "#15362D",
+      "$description": "模型柔和浅底（偏好条、选中态）"
+    },
+    "on-jade": {
+      "$value": "#FFFFFF",
+      "$description": "模型实心按钮上的文字"
+    },
+    "cinnabar": {
+      "$value": "#FF7B61",
+      "$description": "L1 真实采集与高风险前景色"
+    },
+    "cinnabar-fill": {
+      "$value": "#C93B22",
+      "$description": "L1 结束与高危实心按钮填充色（深色沉稳红，配纯白字）"
+    },
+    "cinnabar-soft": {
+      "$value": "#3B1C16",
+      "$description": "L1 采集与警告柔和浅底"
+    },
+    "on-cinnabar": {
+      "$value": "#FFFFFF",
+      "$description": "朱砂实心按钮上的文字"
+    },
+    "amber": {
+      "$value": "#E9BE6C",
+      "$description": "待确认、暂停与低把握核验前景色"
+    },
+    "amber-soft": {
+      "$value": "#35290F",
+      "$description": "琥珀柔和浅底"
     },
     "overlap": {
-      "$value": "#FF846628",
-      "$description": "两轨重叠的铺色"
+      "$value": "#FF7B6128",
+      "$description": "双轨波形重叠铺色"
     },
     "chart-blue": {
       "$value": "#66A3E6",
-      "$description": "图表矿物蓝（KV / Prefill，Flexoki 风格，避开朱砂）"
+      "$description": "图表矿物蓝（KV / Prefill，Flexoki 风格）"
     },
     "chart-violet": {
       "$value": "#A68CE0",

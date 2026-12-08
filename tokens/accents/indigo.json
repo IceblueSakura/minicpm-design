@@ -1,0 +1,26 @@
+{
+  "$description": "靛蓝模型强调色，克制偏工作",
+  "$extensions": {
+    "minicpm": {
+      "name": "靛蓝",
+      "nameEn": "Indigo",
+      "order": 2
+    }
+  },
+  "light": {
+    "$type": "color",
+    "jade": { "$value": "#3E46B8" },
+    "jade-fill": { "$value": "#3E46B8" },
+    "jade-wave": { "$value": "#5D66DB" },
+    "jade-soft": { "$value": "#E4E6F8" },
+    "on-jade": { "$value": "#FFFFFF" }
+  },
+  "dark": {
+    "$type": "color",
+    "jade": { "$value": "#9AA2FF" },
+    "jade-fill": { "$value": "#4852CC" },
+    "jade-wave": { "$value": "#838CF5" },
+    "jade-soft": { "$value": "#23274D" },
+    "on-jade": { "$value": "#FFFFFF" }
+  }
+}

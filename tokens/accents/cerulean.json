@@ -1,0 +1,26 @@
+{
+  "$description": "海青模型强调色，清澈精密",
+  "$extensions": {
+    "minicpm": {
+      "name": "海青",
+      "nameEn": "Cerulean",
+      "order": 4
+    }
+  },
+  "light": {
+    "$type": "color",
+    "jade": { "$value": "#006D87" },
+    "jade-fill": { "$value": "#006D87" },
+    "jade-wave": { "$value": "#0096B8" },
+    "jade-soft": { "$value": "#D9F0F5" },
+    "on-jade": { "$value": "#FFFFFF" }
+  },
+  "dark": {
+    "$type": "color",
+    "jade": { "$value": "#52D5F0" },
+    "jade-fill": { "$value": "#097694" },
+    "jade-wave": { "$value": "#30C2E0" },
+    "jade-soft": { "$value": "#11303A" },
+    "on-jade": { "$value": "#FFFFFF" }
+  }
+}
