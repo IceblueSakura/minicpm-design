@@ -89,6 +89,7 @@
 | 产品名（暂定） | Sideband | Sideband |
 | 对话 / 新对话 / 临时对话 | 对话 / 新对话 / 临时对话 | Chat / New chat / Temporary chat |
 | 实时会话 | 实时会话 | Live |
+| 按键倾听 / 自由对话 | 按键倾听 / 自由对话 | Push to listen / Free talk |
 | 伴侣浮条 | 伴侣浮条 | Companion HUD |
 | 独立诊断与性能窗 | 诊断与性能 | Diagnostics & Performance |
 | 深度思考 | 深度思考 | Deep thinking |

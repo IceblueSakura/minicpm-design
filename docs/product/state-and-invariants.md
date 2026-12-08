@@ -41,6 +41,7 @@
 | `handoffSuggestion` | `{targetModel, reason}` 或空 | 全双工话轮边界的非阻塞专才转交建议（锁定模型时必为空） |
 | `queued` | `{conversationID, userID}` 或空 | 单条等待排队消息（`I4`） |
 | `audioRetention` | `{userMic, modelVoice, systemAudio}` | 普通会话三路独立音频留存开关（默认全开；临时对话始终物理旁路 `I5`） |
+| `liveListenMode` | `{pushToListen, freeTalk}` | Omni 实时倾听模式：按下按键倾听（不听时也会说）vs 自由对话（全量进 KV + 分块时序摘要 `[待定 / 待实测]`） |
 | `rollingReplay` | `{enabled, sources, windowSec}` | 显式开启的短时纯内存音频回录（默认关；来源默认仅系统/应用音，麦须单勾；窗口 15/30/60s 默认 30s，`[待实测]`） |
 | `idleAutoUnload` | `{enabled, minutes}` | 闲置自动释放模型统一内存策略（默认开、30 分钟，可选 15/30/60 分钟或从不） |
 | `thinkingMode` | `{quick, deep}` | 混合思考模式切换（面向支持原生 `<think>` 的模型如 `MiniCPM5`） |

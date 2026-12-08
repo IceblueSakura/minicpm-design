@@ -71,7 +71,7 @@
 | 短时纯内存音频回录（类 Instant Replay） | 默认彻底关闭，须用户显式开启；允许独立勾选来源（**默认仅勾选指定应用/系统音，麦克风须单独勾选**），纯 RAM 环形缓冲 **15 / 30 / 60 秒（默认 30 秒）**、零默认落盘、待命期持续亮 `L1` 信号；进入非 `已结束` 实时会话自动挂起移交采集权；仅主动触发才截出送模，锁屏/来电/退出即清 | `L1` `L2` `I5` `I8` | [live-session.md](live-session.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 可选能力 · **[待实测]** |
 | 三路音频留存、自适应回放与离线转写 | 麦声 / 模型声 / 系统共听声三开关默认全开（临时对话物理旁路 `I5`）；多段互不覆盖、按实存音轨降级呈现；支持实时字幕或事后离线 `SpeechAnalyzer` 转写 | `I1` `I5` `I9` | [live-session.md](live-session.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · `SpeechAnalyzer` **[待实测]** |
 | 热/电四档降载与长闲置暂停 | 视觉四档（正常 / 放慢 / 只用声音 / 临界暂停）与纯语音临界暂停；默认 10 分钟静音前 30 秒提示并正式暂停 | `L1` `L2` `L5` | [live-session.md](live-session.md) | 已定版 · 阈值与供电信号 **[待实测]** |
-| 全双工长静音治理策略 | 话轮后本地 VAD 静音门控（保持 `L1` 灯亮）vs 保持原生 1 秒节拍优化滑窗平滑度 | `L1` | [live-session.md](live-session.md) | **[待定 / 待实测]** |
+| Omni 倾听模式与长上下文管理 | 收敛为两种模式：① **按下按键倾听**（仅按键期间采麦进输入，不听时模型仍会说，未按且他通道关时灭 `L1`）；② **自由对话**（全量连续进入 KV，不再做 VAD 静音门控，并按时间块写时序摘要作为模型历史上下文延伸时长，具体分块与摘要方案 `[待定 / 待实测]`，临时对话仅驻内存 `I5`） | `L1` `I5` | [live-session.md](live-session.md) | 模式已定 · 分块摘要 **[待定 / 待实测]** |
 
 ---
 
@@ -160,7 +160,7 @@
 3. **桌面个人事务 / Agent 执行细则**（具体工具列表、授权粒度、循环步数/预算与附现场默认捕获组合）— [memory-agent-routing.md](memory-agent-routing.md#2-桌面现场与个人事务操作方向待定--随模型能力演进)
 4. **会话内长上下文召回机制**（原文检索工具、分段摘要或其他端侧友好策略）— [memory-agent-routing.md](memory-agent-routing.md#12-会话内记忆召回in-conversation-recall)
 5. **按需联网搜索具体交互与检索引擎集成**（仅锁五条高层防线）— [memory-agent-routing.md](memory-agent-routing.md#23-按需联网搜索的最小高层契约待定--随模型能力演进)
-6. **全双工长静音治理策略**（话轮后本地 VAD 静音门控 vs 原生 1 秒连续节拍平滑滑窗）— [live-session.md](live-session.md#全双工静音治理与长会话上下文待定--待实测)
+6. **自由对话分块时序摘要长上下文方案**（模式已收敛为「按键倾听（不听时也会说）+ 自由对话全量进 KV」，不再做 VAD 静音门控；自由对话下按时间块写时序摘要作历史上下文的具体分块粒度、摘要生成与回注方案待定）— [live-session.md](live-session.md#omni-倾听模式与长会话上下文管理)
 7. **`MiniCPM-SALA` 超长低 KV 专才推理支持（`[待引擎支持后开放]`）** — [information-architecture.md](information-architecture.md) · [memory-agent-routing.md](memory-agent-routing.md)
 8. **任意原始录音端侧即时特征提取克隆（`[待引擎特征提取就绪 / 待实测]`）** — [live-session.md](live-session.md)
 
