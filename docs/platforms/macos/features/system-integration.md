@@ -32,8 +32,8 @@
 | **本机照片检索与相册整理** | **`PhotoKit`（`PHPhotoLibrary` / `PHAsset` / `PHAssetCollection`）** | 首次用到白话说明本机用途并申权；归类相簿、收藏、截屏大扫除、连拍择优与清理建议（仅移入系统“最近删除”）均在用户预览确认后执行 **[待实测] [待定 / 随模型能力演进]** |
 | **日历与提醒事项** | **`EventKit`（`EKEventStore`）** | 按需分项申请日历或提醒事项权限；新增或改动日程/待办均须清晰预览时间、标题与目标列表并获用户确认 **[待实测] [待定 / 随模型能力演进]** |
 | **备忘录、邮件草稿与定时通知** | `UNUserNotificationCenter` / 系统分享面板 / 邮件草稿移交（`NSSharingService` 等正规机制） | 定时通知尊重专注模式（临时对话禁建 `I5`、删普通对话同步注销未触发通知 `I9`、锁定时点击先解锁 `I8`）；备忘录与邮件仅协助起草并在对应应用中打开草稿供用户亲自发送，**绝不静默自动发送任何邮件或消息** **[待实测]** |
-| **本地隐私脱敏图形与元数据剥离** | Apple **`Vision`**（`VNRecognizeTextRequest` + `VNDetectFaceRectanglesRequest`）+ **`ImageIO`**（按需结合 `MiniCPM-OCR` / `MiniCPM5` 语义增强） | 默认先由 Apple `Vision` 本地文字框与人脸检测配合确定性规则实现零冷启秒级实心遮罩（系统右键/`NSServices`/HUD 独立触发时无需等待大模型冷启，也不打断活跃实时通话），并在专才模型可用时按需增强复杂版面与语义识别；支持手动增删遮盖、导出剥离 EXIF / GPS 元数据；脱敏映射表仅驻留当前内存（绝不落盘、锁屏/离开/退出即清 `I8`/`I10`）**[待实测]** |
-| **系统工作流入口与隐私锁** | Quick Look、macOS Share Extension、**`NSServices`（系统服务菜单）与访达 Quick Actions**、`LAContext`（Touch ID / Apple Watch） | 支持任意软件选区或访达文件显式右键调用本机解释、OCR 提取 Markdown 或独立轻浮窗本机脱敏（零后台静默监控），原位预览 PDF/文件，以及低阻力生物识别隐私锁（`I8`）**[待实测]** |
+| **本地隐私脱敏图形与元数据剥离** | Apple **`Vision`**（`VNRecognizeTextRequest` + `VNDetectFaceRectanglesRequest`）+ **`ImageIO`**（按需结合 `MiniCPM-OCR` / `MiniCPM5` 语义增强） | 默认先由 Apple `Vision` 本地文字框与人脸检测配合确定性规则实现零冷启秒级实心遮罩（通过菜单栏、应用菜单栏或系统右键/`NSServices` 独立打开脱敏工具窗时无需等待大模型冷启，也不打断活跃实时通话），并在专才模型可用时按需增强复杂版面与语义识别；支持手动增删遮盖、导出剥离 EXIF / GPS 元数据；脱敏映射表仅驻留当前内存（绝不落盘、锁屏/离开/退出即清 `I8`/`I10`）**[待实测]** |
+| **系统工作流入口与隐私锁** | Quick Look、macOS Share Extension、**`NSServices`（系统服务菜单）与访达 Quick Actions**、`LAContext`（Touch ID / Apple Watch） | 支持任意软件选区或访达文件显式右键调用本机解释、OCR 提取 Markdown 或独立浮动工具窗本机脱敏（零后台静默监控），原位预览 PDF/文件，以及低阻力生物识别隐私锁（`I8`）**[待实测]** |
 
 ## 3. Apple Silicon 统一内存与本地模型目录管理
 

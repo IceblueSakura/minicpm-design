@@ -8,7 +8,7 @@
 docs/
 ├── style/                                 # 一、整体设计风格（色调与视觉哲学 · 纯端侧白话与双语规范）
 │   ├── README.md                          # 风格分层原则与总览
-│   ├── design-system.md                   # 总体气质、色彩语义与 OKLCH 门禁、“纸与器”、6 套主题、双轨波形、安静精密仪器与 Token 协议
+│   ├── design-system.md                   # 总体气质、色彩语义与 1,600 组 OKLCH 门禁、3 档表面 × 4 档模型强调色、双轨波形、安静精密仪器与 Token 协议
 │   └── copy-i18n.md                       # 纯端侧文案原则、名称分工、技术词旁注、核心场景白话范式、双语术语表与合规句式
 │
 ├── product/                               # 二、整体产品规划（完整产品级体验、状态、安全底线与需求核对总表）
@@ -26,10 +26,10 @@ docs/
     └── macos/                             # macOS（Apple Silicon + iCloud + Continuity）
         ├── README.md                      # macOS 端交付边界与索引
         ├── style/
-        │   ├── ui-spec.md                 # macOS 材料、伴侣 HUD、强调色实测、Swift Charts、自绘与原生划分
+        │   ├── ui-spec.md                 # 单一 SwiftUI 渲染边界、精简状态捕获 HUD、强调色正交解耦、Swift Charts、自绘与原生划分
         │   └── renders/                   # 23 张 macOS 真机 Retina 定稿渲染图与走查记录
         └── features/
-            ├── desktop-surfaces.md        # 五类原生表面（极简主窗 + 独立诊断窗）、防冲突快捷键、均衡 8 页设置、独立脱敏浮窗与三路回放/离线转写
+            ├── desktop-surfaces.md        # 原生桌面表面（极简主窗 + 状态捕获 HUD + 独立脱敏浮动窗 + 独立诊断窗）、防冲突快捷键、均衡 8 页设置与三路回放/离线转写
             └── system-integration.md      # 硬件媒体、Continuity/系统音频与回录/Apple 个人生态与右键服务 API 边界、公证 DMG + CloudKit 与黑盒引擎契约
 ```
 

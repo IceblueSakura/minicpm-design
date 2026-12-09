@@ -56,7 +56,12 @@ const SURFACE_MODES = ['theme', 'system'];
 
 for (const [mode, values] of [['light', light], ['dark', dark]]) {
   const keys = Object.keys(values);
-  for (const k of keys) if (!ALL_KEYS.includes(k)) errors.push(`tokens/${mode}.json: unknown key ${k}`);
+  for (const k of keys) {
+    if (!ALL_KEYS.includes(k)) errors.push(`tokens/${mode}.json: unknown key ${k}`);
+    const v = values[k];
+    const hexPattern = k === 'overlap' ? /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/ : /^#[0-9A-Fa-f]{6}$/;
+    if (typeof v !== 'string' || !hexPattern.test(v)) errors.push(`tokens/${mode}.json: ${k} has invalid hex ${v}`);
+  }
   for (const k of ALL_KEYS) if (!keys.includes(k)) errors.push(`tokens/${mode}.json: missing ${k}`);
 }
 
@@ -196,14 +201,14 @@ const checkPalette = (label, t) => {
   for (const [fg, bg, min] of PAIRS) {
     checked++;
     const r = ratio(t[fg], t[bg]);
-    if (r < min) errors.push(`${label}: ${fg} (${t[fg]}) on ${bg} (${t[bg]}) is ${r.toFixed(2)}, needs ${min}`);
+    if (!(r >= min)) errors.push(`${label}: ${fg} (${t[fg]}) on ${bg} (${t[bg]}) is ${Number.isFinite(r) ? r.toFixed(2) : 'NaN'}, needs ${min}`);
   }
   for (const key of ['jade', 'jade-fill', 'jade-wave', 'chart-blue', 'chart-violet', 'chart-sage']) {
     for (const [signal, min] of Object.entries(HUE)) {
       if (key.startsWith('chart-') && signal === 'amber') continue;
       const gap = hueGap(t[key], t[signal]);
-      if (gap < min) errors.push(`${label}: ${key} hue is ${gap.toFixed(0)}° from ${signal}, needs ${min}°`);
-      if (!closest || gap - min < closest.gap - closest.min) closest = { label, key, signal, gap, min };
+      if (!(gap >= min)) errors.push(`${label}: ${key} hue is ${Number.isFinite(gap) ? `${gap.toFixed(0)}°` : 'NaN'} from ${signal}, needs ${min}°`);
+      if (Number.isFinite(gap) && (!closest || gap - min < closest.gap - closest.min)) closest = { label, key, signal, gap, min };
     }
   }
 };

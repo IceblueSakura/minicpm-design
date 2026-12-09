@@ -27,8 +27,8 @@ minicpm-design/
 │   ├── product/                           # 二、整体产品规划（愿景 · 信息架构 · 状态不变式 · 隐私 · 全双工 · 记忆路由 · 需求核对总表）
 │   └── platforms/
 │       └── macos/                         # 三、macOS 平台落地（深度聚焦 Apple 桌面生态）
-│           ├── style/                     #     macOS 视觉风格落点与 23 张真机定稿渲染图
-│           └── features/                  #     桌面五类原生表面与均衡 8 页设置 · Apple 生态 API 边界、公证 DMG 与黑盒引擎契约
+│           ├── style/                     #     单一 SwiftUI 渲染边界、macOS 视觉落点与 23 张真机定稿渲染图
+│           └── features/                  #     原生桌面表面（精简状态捕获 HUD + 独立浮动脱敏窗 + 极简主窗 + 独立诊断窗）与均衡 8 页设置 · Apple 生态 API 边界与黑盒引擎契约
 ├── tokens/                                # DTCG 色彩、3 档表面 × 4 档模型强调色与图表序列色权威源
 ├── tools/tokens.mjs                       # 1,600 组对比度 / OKLCH 色相门禁校验与单向导出脚本
 └── refs/                                  # 上游只读参考子模块
