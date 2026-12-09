@@ -107,7 +107,7 @@
 
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
-| 极简主窗弱提示与活动监视器诊断窗分工 | 取消主窗右侧检查器边栏，主窗默认 0 跳动数字，可按需分别开启极简静态「上下文占用小圆环（悬停展示如 `12K/128K(10%)`）」与「输入区外侧同宽极细负载色线」；精简 HUD 不展示内存或性能数字；深度 RAM/UMA、分进程占用、多阶段耗时瀑布、KV/热档时序与脱敏诊断包（具体清单 `[待定]`）统一收口至 `⌥⌘P` 独立诊断与性能窗；设置内三档运行方式与折叠高级参数 | `I4` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 诊断包清单 **[待定 / 随引擎遥测能力演进]** |
+| 极简主窗弱提示与活动监视器诊断窗分工 | 取消主窗右侧检查器边栏，主窗默认 0 跳动数字，顶栏「诊断与性能」按钮以指针仪表图标常驻表达负载（无数字），可按需开启极简静态「上下文占用小圆环（悬停展示如 `12K/128K(10%)`）」；精简 HUD 不展示内存或性能数字；深度 RAM/UMA、分进程占用、多阶段耗时瀑布、KV/热档时序与脱敏诊断包（具体清单 `[待定]`）统一收口至 `⌥⌘P` 独立诊断与性能窗；设置内三档运行方式与折叠高级参数 | `I4` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · 诊断包清单 **[待定 / 随引擎遥测能力演进]** |
 | 统一数值口径与真值诚实 | 严格区分预估内存 / 实测 `phys_footprint`（模拟态标模拟）/ 磁盘占用；缺失指标直接省略绝不补 `0`；纯文本模型绝不画空白音视频柱 | — | [information-architecture.md](information-architecture.md) · [design-system.md](../style/design-system.md) | 已定版 |
 | 安静精密视觉与 `Swift Charts` | 沿用当前主题纸面，严禁黑底霓虹；等宽数字、指针悬停读数、4 枚锁定低眩光图表色；伴侣浮条默认不显示性能数字 | `L1` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 |
 
@@ -156,7 +156,7 @@
 
 ### 开放演进项与待引擎支持项（`[待定 / ...]`、`[待引擎支持后开放]`、`[待引擎特征提取就绪 / 待实测]` 与 `[待定 / 待实测]`）
 1. **意图路由、专家切换与实时转交具体策略**（自动路由触发、单槽切换 vs LES 极速换入/局部共驻、实时中转交形态；锁死透明、手动可控与 `L4`/`I4` 底线）— [memory-agent-routing.md](memory-agent-routing.md#3-意图路由专家切换与纯黑盒调度契约i12--待定--随-les-与引擎能力演进)
-2. **脱敏引擎诊断包完整导出字段清单**（主窗微提示已收敛为默认 0 跳动数字 + 可选上下文小圆环/输入区底缘极细负载色线；诊断包内部打包文件与遥测字段随引擎演进）— [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md)
+2. **脱敏引擎诊断包完整导出字段清单**（主窗微提示已收敛为默认 0 跳动数字 + 顶栏负载仪表 + 可选上下文小圆环；诊断包内部打包文件与遥测字段随引擎演进）— [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md)
 3. **桌面个人事务 / Agent 执行细则**（具体工具列表、授权粒度、循环步数/预算与附现场默认捕获组合）— [memory-agent-routing.md](memory-agent-routing.md#2-桌面现场与个人事务操作方向待定--随模型能力演进)
 4. **会话内长上下文召回机制**（原文检索工具、分段摘要或其他端侧友好策略）— [memory-agent-routing.md](memory-agent-routing.md#12-会话内记忆召回in-conversation-recall)
 5. **按需联网搜索具体交互与检索引擎集成**（仅锁五条高层防线）— [memory-agent-routing.md](memory-agent-routing.md#23-按需联网搜索的最小高层契约待定--随模型能力演进)
