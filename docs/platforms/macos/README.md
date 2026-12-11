@@ -1,6 +1,6 @@
 # macOS 平台规范
 
-本目录定义 **Sideband**（暂定应用名，OpenBMB 端侧桌面伴侣）在 **Apple 桌面生态（Apple Silicon macOS + iCloud + Continuity）** 上的视觉风格落点、原生桌面形态、系统生态 API 边界与公证分发契约，继承全局 [整体设计风格](../../style/README.md) 与 [整体产品规划](../../product/README.md)。
+本目录定义 **Sidelamp**（`Sidelamp · by OpenBMB` 端侧全天候书桌伴侣）在 **Apple 桌面生态（Apple Silicon macOS + EventKit + Continuity + iCloud）** 上的视觉风格落点、原生桌面形态、系统生态 API 边界与公证分发契约，继承全局 [整体设计风格](../../style/README.md) 与 [整体产品规划](../../product/README.md)。
 
 > **边界说明**：本目录只描述完整的 macOS 产品体验与系统/引擎外部契约；具体代码工程结构、SwiftPM 包划分、分期交付计划与实机里程碑进度由实现仓独立维护。
 
