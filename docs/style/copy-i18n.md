@@ -114,6 +114,7 @@
 | 今日伴随流 / 对话 / 新对话 / 临时对话 | 今日 / 对话 / 新对话 / 临时对话 | Today / Chat / New chat / Temporary chat |
 | 三档在场态（静默待命 / 轻量唤醒 / 持续倾听） | 静默待命 / 轻量唤醒 / 持续倾听 | Standby / Wake / Continuous |
 | 通用按住说话 / 专注实时会话 | 按住说话 / 实时会话 | Push to talk / Live |
+| 实时会话倾听方式（「更多」菜单与设置） | 一直在听 / 按住说话 | Always listening / Push to talk |
 | 开口尺度（克制观察者 / 积极搭话） | 克制观察 / 积极搭话 | Quiet observer / Proactive |
 | 桌前感知 / 离开桌前 | 桌前感知 / 离开桌前 | Presence sensing / Away |
 | 关注说明（可以主动开口的情况） | 可以主动开口的情况 | When to speak up |
@@ -148,7 +149,9 @@
 | 类别 | 简体中文 | English |
 |---|---|---|
 | 控制按钮 | 麦克风、画面、系统音、定格圈注、先听我说、停下回应、接着说、打字、更多、继续、结束 | Mic, Video, Audio, Annotate, Wait, Stop reply, Keep going, Type, More, Resume, End |
-| 状态词 | 聆听中、正在接收语音、正在想…、正在回应、对话中、已打断、已暂停、离开桌前、正在重启 | Listening, Hearing you, Thinking…, Replying, In conversation, Interrupted, Paused, Away, Restarting |
+| 状态词 | 正在准备、聆听中、正在接收语音、等待说完、正在想…、正在回应、对话中、已打断、已暂停、麦克风已关闭、离开桌前、正在重启 | Preparing, Listening, Hearing you, Waiting for you, Thinking…, Replying, In conversation, Interrupted, Paused, Mic off, Away, Restarting |
+| 模型就绪词（工具栏状态点悬停、侧栏底部、伴侣浮条空闲态共用） | 已就绪、正在准备…、正在释放内存…、正在重启…、模型载入失败、模型未载入、尚未安装模型 | Ready, Preparing…, Freeing memory…, Restarting…, Couldn’t load model, Model not loaded, No model installed |
+| 提醒卡按钮（菜单栏、伴随流、伴侣浮条共用） | 延后 10 分钟、完成、取消提醒（卡片内）、打开（菜单栏跳转主窗） | Snooze 10 min, Done, Cancel reminder, Open |
 | 取景标签 | 每秒看 1 帧 · 可定格圈注 / 模型看不到画面 / 已遮蔽敏感画面 | 1 fps · Tap to highlight / Video off / Sensitive window hidden |
 
 ## 合规必留句式
