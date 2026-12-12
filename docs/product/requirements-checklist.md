@@ -17,7 +17,7 @@
 
 ---
 
-## 2. 视觉风格、色彩门禁与双语白话
+## 2. 视觉风格、色彩门禁与双语文案
 
 | 核对项 | 核对要点 | 关联不变式 | 权威规范 | 状态 |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 | 色彩语义与 1,600 组门禁 | 青瓷/靛蓝/紫藤/海青（模型前景色 + 深色沉稳实心按钮填充）、墨（你与中性气泡）、朱砂（专锁采集与高风险，Liquid Glass 上采用内嵌采集点/通道胶囊不叠硬边框）、琥珀（待确认/低把握核验）、4 枚锁定图表色；`node tools/tokens.mjs` 全量校验通过后单向导出 | `L1` | [design-system.md](../style/design-system.md) | 已定版 |
 | 3 档表面 × 4 档模型强调色 | `plain` 原生（默认，深色原生炭灰）/ `xuan` 宣纸 / `lab` 实验台 × `celadon` 青瓷（默认）/ `indigo` 靛蓝 / `wisteria` 紫藤 / `cerulean` 海青；系统标准控件交给 macOS 原生强调色（取消私有键探测），模型色仅作用于模型语义元素防与朱砂冲突 | `L1` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 |
 | 标志图形、菜单栏三档态与圆润双轨波形 | 沉淀两套 Logo 与菜单栏三档图标方向（**现阶段优先方案 A「现代弧罩微光 × 双轨声息」**，**备选留档方案 B「斜落光锥 × 桌沿刻度」**）；菜单栏单色态直觉映射待命/轻量唤醒/持续倾听 + `L1` 朱砂点；双轨时间轴波形柔化为圆润短柱（`.round`），重叠铺 `overlap` | `L1` `L5` | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 方案已定 · 实机矢量落地待实施 |
-| 纯端侧白话、双语与合规句式 | 无感叹号/卖萌/道歉；技术词仅作可隐藏小字旁注；聚焦 `zh-Hans` + `en` 双语（繁中留待社区扩展）；必留合规句式完整不拆拼 | `I1` | [copy-i18n.md](../style/copy-i18n.md) | 已定版 |
+| 中性文案、双语与合规句式 | 中性简洁措辞，无口语寒暄与语气词；无感叹号/卖萌/道歉；技术词仅作可隐藏小字旁注；聚焦 `zh-Hans` + `en` 双语（繁中留待社区扩展）；必留合规句式完整不拆拼 | `I1` | [copy-i18n.md](../style/copy-i18n.md) | 已定版 |
 | 轻量随包字体与系统正文切换 | 仅随包轻量代码块字体 JetBrains Mono（SIL OFL）；回答正文走 macOS 原生无衬线/衬线（及本机已装字体）切换，不捆绑大体积中文字体包 | — | [design-system.md](../style/design-system.md) · [ui-spec.md](../platforms/macos/style/ui-spec.md) | 已定版 · OFL 展示 **[待实测]** |
 
 ---
@@ -51,7 +51,7 @@
 | 高精度文档解析与低把握核验 | 扫描 PDF、翻拍账单/体检单、复杂表格公式与屏幕局部不可复制区经 `MiniCPM-OCR` 纯本机转结构化 Markdown/表格，可无缝交文字专才分析；低把握数值/印章区支持琥珀色轻标提醒人工复核 | `I2` `I5` | [information-architecture.md](information-architecture.md) · [copy-i18n.md](../style/copy-i18n.md) | 已定版 |
 | 录屏与短视频本机时间戳精看 | 仅承接本地视频文件（不内置录屏器）；`AVFoundation` 自适应抽帧 + 可选离线转写送 `MiniCPM-V 4.7` 输出可点击时间戳摘要，点击开高清原帧灯箱支持圈注/OCR；普通对话只存关键帧缩略图与引用，不整文件拷贝大视频 | `I1` `I4` `I5` `I9` | [information-architecture.md](information-architecture.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 已定版 · 抽帧预算 **[待实测]** |
 | 内存驻留与供电/在场档位联动 | 插电且处于「持续倾听」全天候在场态时常驻不强制 30 分钟卸载；非持续常驻空闲态默认 30 分钟自动释放统一内存（可调 15/30/60 分钟或从不）；离电或发热时按分层退让平滑降档至「轻量唤醒 / 静默待命」 | — | [information-architecture.md](information-architecture.md) · [live-session.md](live-session.md) | 已定版 |
-| 托管优先与外部导入策略 | 托管下载支持断点续传与删除；外部模型导入**默认复制到自有托管目录**（跨卷校验空间、同 APFS 卷直接 `clonefile` 写时复制而不因逻辑体积误拦剩余空间，保障 LES 稳定直读，删除仅删自有副本）；空间不足可选原地只读关联（仅取消关联不删原件）；文件态与内存态分离 | `I9` | [information-architecture.md](information-architecture.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 已定版 |
+| 托管下载为主与开发者导入 | 托管下载为主路径，支持暂停/继续、断点续传、未下完文件显示与清理、两次校验失败才删除；本地目录导入仅在开发者模式开放；外部模型导入**默认复制到自有托管目录**（跨卷校验空间、同 APFS 卷直接 `clonefile` 写时复制而不因逻辑体积误拦剩余空间，保障 LES 稳定直读，删除仅删自有副本）；空间不足可选原地只读关联（仅取消关联不删原件）；文件态与内存态分离 | `I9` | [information-architecture.md](information-architecture.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 已定版 |
 | 本机能力态与载入崩溃防循环 | `backendState` 区分 `notResponding` / `noModel` / `ready`；锁定模型缺模态时保留草稿并就地引导切换；载入崩溃标记阻断自动重载循环 | `I2` `I6` | [state-and-invariants.md](state-and-invariants.md) | 已定版 |
 | 意图路由、专家切换与实时转交 | 锁死四条高层底线（当前模型透明、随时可手动切换、活跃实时不粗暴掐断 `L4`、切模不丢输入与缺模诚实降级）；具体自动路由策略、单槽 vs LES 流式换入/共驻及实时转交形态随 LES 能力演进 | `I4` `I12` `L4` `L5` | [memory-agent-routing.md](memory-agent-routing.md) · [live-session.md](live-session.md) | 底线已定 · 机制 **[待定 / 随 LES 与引擎能力演进]** |
 | 纯黑盒原生 C++ 引擎与 LES 分层 | 引擎纯内存默认零落盘、不写含正文日志；强制守 `I4` 排空与真值遥测；不规定进程拓扑与内部路由算法；宏观调度与微观层内 LES 诚实分层 | `I4` `I5` `I6` | [memory-agent-routing.md](memory-agent-routing.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 已定版 |

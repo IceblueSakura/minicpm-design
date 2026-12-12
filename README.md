@@ -24,7 +24,7 @@
 ```text
 minicpm-design/
 ├── docs/
-│   ├── style/                             # 一、整体设计风格（色调与视觉哲学 · 纯端侧白话与双语规范）
+│   ├── style/                             # 一、整体设计风格（色调与视觉哲学 · 中性文案与双语规范）
 │   ├── product/                           # 二、整体产品规划（愿景 · 信息架构 · 状态不变式 · 隐私 · 全双工 · 记忆路由 · 需求核对总表）
 │   └── platforms/
 │       └── macos/                         # 三、macOS 平台落地（深度聚焦 Apple 桌面生态）
@@ -40,7 +40,7 @@ minicpm-design/
 | 浏览完整文档树与单一权威规则 | [docs/README.md](docs/README.md) |
 | **逐条开展端到端需求核对（能力 × 不变式 × 状态总表）** | [docs/product/requirements-checklist.md](docs/product/requirements-checklist.md) |
 | 查看视觉色调、3 档表面 × 4 档模型强调色、双轨波形与精密仪器风格 | [docs/style/design-system.md](docs/style/design-system.md) |
-| 查看纯端侧白话原则、技术词旁注与双语术语表 | [docs/style/copy-i18n.md](docs/style/copy-i18n.md) |
+| 查看中性文案原则、技术词旁注与双语术语表 | [docs/style/copy-i18n.md](docs/style/copy-i18n.md) |
 | 理解产品定位、核心骨架与能力分层、代表旅程与永久反目标 | [docs/product/vision-and-principles.md](docs/product/vision-and-principles.md) |
 | 核对对象模型、对话容器、模型库、状态空间与四层渐进测量 | [docs/product/information-architecture.md](docs/product/information-architecture.md) |
 | 核对纯端侧核心安全不变式（`I1–I12`）与状态机 | [docs/product/state-and-invariants.md](docs/product/state-and-invariants.md) |
