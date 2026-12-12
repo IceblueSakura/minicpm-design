@@ -43,7 +43,7 @@ minicpm-design/
 | 查看中性文案原则、技术词旁注与双语术语表 | [docs/style/copy-i18n.md](docs/style/copy-i18n.md) |
 | 理解产品定位、核心骨架与能力分层、代表旅程与永久反目标 | [docs/product/vision-and-principles.md](docs/product/vision-and-principles.md) |
 | 核对对象模型、对话容器、模型库、状态空间与四层渐进测量 | [docs/product/information-architecture.md](docs/product/information-architecture.md) |
-| 核对纯端侧核心安全不变式（`I1–I12`）与状态机 | [docs/product/state-and-invariants.md](docs/product/state-and-invariants.md) |
+| 核对纯端侧核心安全不变式（`I1–I13`）与状态机 | [docs/product/state-and-invariants.md](docs/product/state-and-invariants.md) |
 | 核对纯端侧隐私承诺、信任审计、三路音频开关与 iCloud 同步 | [docs/product/privacy-and-compliance.md](docs/product/privacy-and-compliance.md) |
 | 核对全双工四轴状态机、`L1–L5`、声音人设、圈注与系统音共听 | [docs/product/live-session.md](docs/product/live-session.md) |
 | 核对轻量记忆、开放演进的个人操作/联网搜索方向与透明意图路由 | [docs/product/memory-agent-routing.md](docs/product/memory-agent-routing.md) |

@@ -1,6 +1,6 @@
 # 整体产品规划（Product）
 
-本目录定义 **Sidelamp**（`by OpenBMB` 端侧全天候书桌伴侣）完整产品级的定位、对象模型、状态空间、纯端侧安全不变式（`I1–I12` / `L1–L5`）、隐私治理、全双工实时视听体验、轻量记忆、开放演进的个人操作与透明意图路由契约，以及面向评审的端到端需求核对总表。
+本目录定义 **Sidelamp**（`by OpenBMB` 端侧全天候书桌伴侣）完整产品级的定位、对象模型、状态空间、纯端侧安全不变式（`I1–I13` / `L1–L5`）、隐私治理、全双工实时视听体验、轻量记忆、开放演进的个人操作与透明意图路由契约，以及面向评审的端到端需求核对总表。
 
 具体在 macOS 桌面上的界面表面、Apple 系统生态 API 边界与分发契约，位于 [`../platforms/macos/`](../platforms/macos/README.md)。
 
@@ -21,7 +21,7 @@
 |---|---|
 | [vision-and-principles.md](vision-and-principles.md) | 定位与核心判断、核心骨架与能力分层、桌面生态聚焦、代表旅程、八条原则与永久反目标 |
 | [information-architecture.md](information-architecture.md) | 对象模型 ER、「今日伴随流」+ 独立专题对话与轻量操作、本机模型库、九类完整状态空间、渐进测量与核心流程 |
-| [state-and-invariants.md](state-and-invariants.md) | 纯端侧核心安全不变式 `I1–I12`、概念状态变量、派生状态与横幅优先级、核心状态机与 TLA+ 验证域 |
+| [state-and-invariants.md](state-and-invariants.md) | 纯端侧核心安全不变式 `I1–I13`、概念状态变量、派生状态与横幅优先级、核心状态机与 TLA+ 验证域 |
 | [privacy-and-compliance.md](privacy-and-compliance.md) | 纯端侧承诺、信任与审计视图、三路音频留存开关、高隐私个人操作底线、iCloud 选择性同步与一键清理 |
 | [live-session.md](live-session.md) | 全双工四轴状态机、`L1–L5`（四通道）、声音与人设、屏幕圈注与 Continuity Camera、系统音共听、回放与热保护 |
 | [memory-agent-routing.md](memory-agent-routing.md) | 轻量记忆模型、开放演进的个人操作与按需联网搜索方向（`[待定]`）、透明意图路由与 `ContextHandoffEnvelope` |

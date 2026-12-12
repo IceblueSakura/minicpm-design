@@ -13,7 +13,7 @@
 | 名称分层与品牌定名 | 正式应用名 **`Sidelamp`**（对外配合 `by OpenBMB` 生态背书）、底层 **`OpenBMB`** 模型生态与具体模型名严格分离；覆盖 `MiniCPM-o` / 下一代 Time-Aware Omni + LES 下的 `MiniCPM5` / `MiniCPM-V 4.7` + `MiniCPM-OCR` + `MiniCPM-SALA`（不引入独立 `VoxCPM` 与专用 `AgentCPM` 模型）；既有技术仓路径、`MiniCPM` Xcode Target 与 `$extensions.minicpm` 暂保持稳定 | — | [README.md](../../README.md) · [copy-i18n.md](../style/copy-i18n.md) | 已定版 |
 | 产品主轴与双向飞轮定位 | 以「全天候陪伴 + 三档监听与时间感知」为主轴、「单一伴侣派发 LES 专才」为能力放大器、「`⌥⌘P` 透明诊断窗」为社区观测底座；100% 本地推理无远端回退（无 `place = remote`），以高频真实桌面场景反哺下一代模型与引擎演进；脱敏/整理等收作延伸技能池 | `I1` `I2` | [vision-and-principles.md](vision-and-principles.md) | 已定版 |
 | 桌面生态聚焦（Apple Silicon macOS） | 现阶段彻底聚焦桌面端（Apple Silicon macOS UMA 主场 + EventKit 提醒/日历 + Continuity + iCloud），未来移动版以“桌面精简延展版”迭代 | — | [vision-and-principles.md](vision-and-principles.md) · [platforms/README.md](../platforms/README.md) | 已定版 |
-| 永久反目标红线 | 不做拟人头像/卡通桌宠、不做多 Agent 看板/重型 Shell 代理、不做多模型跑分试验台、不做未经用户显式开启的隐蔽后台偷跑或默认全天环境音硬盘监控录播、不做云端回退/付费/遥测、不做赛博霓虹仪表盘 | `I2` `L1` | [vision-and-principles.md](vision-and-principles.md) | 已定版 |
+| 永久反目标红线 | 不做拟人头像/卡通桌宠、不做多 Agent 看板/重型 Shell 代理、不做多模型跑分试验台、不做未经显式开启或无 `L1` 信号的采集、不默认把全天环境音或桌前画面落盘或送出设备（以去向为界）、不做云端回退/付费/遥测、不做赛博霓虹仪表盘 | `I2` `L1` | [vision-and-principles.md](vision-and-principles.md) | 已定版 |
 
 ---
 
@@ -71,6 +71,8 @@
 | 短时纯内存音频回录（类 Instant Replay） | 默认彻底关闭，须用户显式开启；允许独立勾选来源（**默认仅勾选指定应用/系统音，麦克风须单独勾选**），纯 RAM 环形缓冲 **15 / 30 / 60 秒（默认 30 秒）**、零默认落盘、待命期持续亮 `L1` 信号；进入非 `已结束` 实时会话自动挂起移交采集权；仅主动触发才截出送模，锁屏/来电/退出即清 | `L1` `L2` `I5` `I8` | [live-session.md](live-session.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 可选能力 · **[待实测]** |
 | 三路音频留存、自适应回放与离线转写 | 麦声 / 模型声 / 系统共听声三开关默认全开（临时对话物理旁路 `I5`）；多段互不覆盖、按实存音轨降级呈现；支持实时字幕或事后离线 `SpeechAnalyzer` 转写 | `I1` `I5` `I9` | [live-session.md](live-session.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 已定版 · `SpeechAnalyzer` **[待实测]** |
 | 三档在场态、开口尺度与背景留存边界 | 收敛为**三档在场态（静默待命 / 轻量唤醒 / 持续倾听）+ 任意状态通用的「按住说话」手势**；持续倾听默认「克制观察者」（可选极客「积极搭话」档）、背景音频流默认纯内存不落盘仅沉淀有效互动与提醒（附内存短时捞回 + 默认关闭的可选极客开关「24 小时纯文本回顾」，不含原声到期焚毁）；持续倾听全量进 KV + 分块时序摘要延伸长上下文（`[待定 / 待实测]`） | `L1` `I5` | [live-session.md](live-session.md) · [privacy-and-compliance.md](privacy-and-compliance.md) | 规则已定 · 轻量唤醒与分块摘要 **[待定 / 待实测]** |
+| 桌前感知与离开桌前 | 摄像头桌前感知默认关、任意档位可开，开启即亮 `L1` 并标 `摄像头`；「持续倾听」档画面低频进 Omni、其余档只做本机检测；画面纯内存，仅随有效互动或显式要求归档关键帧；「离开桌前」软状态只停开口、回到桌前自动恢复，不属 `L2` 硬刹车 | `L1` `L2` `I5` | [live-session.md](live-session.md#3-桌前感知与离开桌前可选摄像头) · [privacy-and-compliance.md](privacy-and-compliance.md) | 规则已定 · 防抖与检测 **[待实测]** · 长时采样 **[待定 / 随引擎滑窗能力演进]** |
+| 对话活跃窗口、关注说明与话轮反馈 | 活跃窗口内显示「对话中」且追问无需点名；积极搭话依据场景人设的自然语言关注说明主动开口（默认模板：久坐与疲惫、手势与实物；口头追加须确认）；预期回应时显示「正在想…」；自动打断后短时提供「接着说」，截断回应定稿标「已打断」 | `I13` `L5` | [live-session.md](live-session.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) | 规则已定 · 窗口与超时时长 **[待实测]** |
 | 分层中断退让与热/电降载 | 持续倾听不设静音自动暂停；区分**安全硬刹车**（`L3` 拔耳机转外放、锁屏回来、主动通话暂停，必人工恢复）与**工况平滑降档**（来电/会议软件自动退让静音；离电或发热平滑降档至「轻量唤醒 / 静默待命」，插电降温后轻提示一键回升）；视觉另保持四档热保护降载 | `L1` `L2` `L3` `L5` | [live-session.md](live-session.md) | 已定版 · 阈值与会议检测 **[待实测]** |
 
 ---
@@ -85,7 +87,8 @@
 | 桌面现场四步分离与敏感避让 | 干净唤起零抓取；附现场仅内存预览芯片（点 `×` 剔除、可圈注、发送才送模）；自动跳过密码管理器剪贴板、安全密码输入、锁屏与黑名单窗口 | `I5` `I8` `I11` | [information-architecture.md](information-architecture.md) · [memory-agent-routing.md](memory-agent-routing.md) | 底线已定 · 捕获组合 **[待定 / 随模型能力演进]** |
 | 独立隐私脱敏工具窗（Local Redaction） | 完全独立于模型对话与 HUD，采用支持始终置顶（`.windowLevel(.floating)`，默认置顶且可一键切换）的原生 SwiftUI 独立工具窗，从菜单栏面板、应用菜单栏与系统右键唤起（不进对话内 Sheet 或主窗输入区，用完即关不拉起主窗）；纯本机产出脱敏副本（绝不代发外部请求、绝不覆盖原件、明示人工核对）；文本规则 + `MiniCPM5` 一致占位符替换；图片默认 Apple `Vision` 本地文字框与人脸定位 + 确定性规则零冷启实心遮罩去 EXIF（可用时按需 `MiniCPM-OCR` / `MiniCPM5` 增强）；**「真名 ↔ 占位符」还原映射表仅驻留当前内存，绝不落盘、锁屏/离开/退出即清且不记导出路径** | `I2` `I5` `I8` `I9` `I10` | [information-architecture.md](information-architecture.md) · [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md) · [privacy-and-compliance.md](privacy-and-compliance.md) | 已定版 · 图形/右键 **[待实测]** |
 | 个人数据协助、系统右键与批量提案 | 相册整理（归类/截屏大扫除/连拍择优）、个人文件夹整理、系统右键快捷服务（`NSServices`/访达 Quick Actions）、日历/提醒/备忘录/邮件草稿；过程折叠留痕；高风险改动须确认（大批量采用“对话摘要卡 + 原生 Sheet 微调”）；清理走废纸篓/最近删除、绝不静默自动发信 | `I2` `I5` `I9` `I11` | [memory-agent-routing.md](memory-agent-routing.md) · [privacy-and-compliance.md](privacy-and-compliance.md) | 底线已定 · 工具与授权 **[待定 / 随模型能力演进]** |
-| 混合双轨时间感知提醒与下一代 Omni 四项高阶目标 | 短时一次性语境提醒留本机调度 + Omni 携上下文自然开口（不污染系统列表）；长期/周期必达提醒持久化本机并**默认同步 Apple Reminders（EventKit）**兜底离座；牵引下一代 Time-Aware Omni 落地 4 项高阶目标（对话式延后/销项与礼貌时机 / 隐式承诺捕捉 / 离座回桌衔接 / 时间锚点回溯与节律感知）；严守 `I5`/`I8`/`I9` | `I5` `I8` `I9` | [memory-agent-routing.md](memory-agent-routing.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 架构已定 · 高阶时间感知 **[待定 / 随模型能力演进]** · EventKit **[待实测]** |
+| 旁路抽取与卡片先行 | 主实时模型只负责对话；提醒、偏好与伴随流条目在话轮边界由文字专才从用户侧转写异步抽取，以卡片为准（口头确认与点击等效）；到点与回桌卡片先行、Omni 语音为增强，离开桌前或锁屏走系统通知；宿主注入不下达“静默只调工具”指令；抽取不可用时如实说明未记下 | `I13` `I5` `I11` | [memory-agent-routing.md](memory-agent-routing.md#03-结构化动作的承载旁路异步抽取与卡片先行) | 契约已定 · 专才驻留方式 **[待定 / 随 LES 与引擎能力演进]** |
+| 混合双轨时间感知提醒与下一代 Omni 四项高阶目标 | 短时一次性语境提醒留本机调度、到点卡片先行 + Omni 携上下文自然开口（不污染系统列表）；长期/周期必达提醒持久化本机并**默认同步 Apple Reminders（EventKit）**兜底离座；牵引下一代 Time-Aware Omni 落地 4 项高阶目标（对话式延后/销项与礼貌时机 / 隐式承诺捕捉 / 离座回桌衔接 / 时间锚点回溯与节律感知）；严守 `I5`/`I8`/`I9` | `I5` `I8` `I9` | [memory-agent-routing.md](memory-agent-routing.md) · [system-integration.md](../platforms/macos/features/system-integration.md) | 架构已定 · 高阶时间感知 **[待定 / 随模型能力演进]** · EventKit **[待实测]** |
 | 按需联网搜索最小高层契约 | 仅在用户逐次明确确认后发送精简搜索词（绝不附带对话原文）；受 `I3` 离线硬阻断；拒绝或离线温和回退本机回答；真实发出才入 `I7` 联网记录并在步骤行透明留痕 | `I2` `I3` `I7` `I11` | [memory-agent-routing.md](memory-agent-routing.md#23-按需联网搜索的最小高层契约待定--随模型能力演进) | 底线已定 · 触发与实现 **[待定 / 随模型能力演进]** |
 
 ---
@@ -123,7 +126,7 @@
 
 ---
 
-## 10. 核心安全不变式速查表（`I1–I12` & `L1–L5`）
+## 10. 核心安全不变式速查表（`I1–I13` & `L1–L5`）
 
 | 编号 | 一句话核对锚点 | 权威定义 |
 |---|---|---|
@@ -139,7 +142,8 @@
 | `I10` | iCloud 选择性同步永久排除权重/自定义音色/草稿/令牌；串行互斥、删云先关、多机合并、离线恢复自动续传 | [state-and-invariants.md](state-and-invariants.md) |
 | `I11` | 本机读取、个人整理与可选按需联网搜索透明留痕；高风险变更预览确认可逆，绝不静默自动发信或出网 | [state-and-invariants.md](state-and-invariants.md) |
 | `I12` | 单一伴侣心智下触发专才派发时回答上方默认呈现轻盈单行折叠轨迹，且随时可手动切换；跨模型切模保草稿/活跃提醒与上下文连续、缺模诚实降级（具体路由与切换策略随 LES 演进） | [state-and-invariants.md](state-and-invariants.md) |
-| `L1` | 仅当四通道（麦/镜头/屏幕/系统音，含持续倾听与按住说话）真实采集或显式开启的短时音频回录待命（且无未结束实时会话）时才亮朱砂并明示通道组合 | [live-session.md](live-session.md) |
+| `I13` | 只有用户本人的话轮能产生提醒、偏好、回溯依据与用户侧完成状态；模型输出与系统音绝不产生，归属不确定只出待确认卡；以实际记录为准 | [state-and-invariants.md](state-and-invariants.md) |
+| `L1` | 仅当四通道（麦/镜头/屏幕/系统音，含持续倾听、按住说话与桌前感知）真实采集或显式开启的短时音频回录待命（且无未结束实时会话）时才亮朱砂并明示通道组合 | [live-session.md](live-session.md) |
 | `L2` | 隐私安全硬刹车（拔耳机转外放、锁屏回来、主动通话暂停）后必经人工点击恢复；全天候工况变化（会议冲突、离电/过热）走自动退让或平滑降档，插电降温后仅作轻提示一键回升 | [live-session.md](live-session.md) |
 | `L3` | 音频输出从耳机/AirPods 等私密设备变为外放时必先暂停等待确认；反向不暂停 | [live-session.md](live-session.md) |
 | `L4` | 任一对话实时会话处于非 `已结束`（含 `暂停`）态时禁止未经同意粗暴抢占或掐断对话与丢弃上下文；跨会话切模需展示横幅 #9 并经确认结束与 `I4` 排空（具体专才转交形态随 LES 与引擎能力演进） | [live-session.md](live-session.md) |
@@ -153,6 +157,7 @@
 
 ### 待确认规划（`[待确认规划 / 待团队讨论]`）
 1. **本地语义与视觉检索（RAG / Embedding）**（是否引入 `MiniCPM-Embedding` / `MiniCPM-Reranker` / `VisRAG` 作后台长会话多附件召回或相册/文件夹语义定位；绝不做重型知识库管理台，前置锁死 `I5`/`I9`/`I10` 缓存底线）— [memory-agent-routing.md](memory-agent-routing.md#13-本地语义与视觉检索方向待确认规划--待团队讨论)
+2. **诊断窗决策事件时间轴的定位与流式显示方式**（是否把开口判定、视觉触发、宿主注入事件、旁路抽取结果与打断兜底合流为一条时间轴，以及它面向开发者还是社区用户、导出是否含正文；仅锁定导出不含对话正文的现有底线）— [desktop-surfaces.md](../platforms/macos/features/desktop-surfaces.md)
 
 ### 开放演进项与待引擎支持项（`[待定 / ...]`、`[待引擎支持后开放]`、`[待引擎特征提取就绪 / 待实测]` 与 `[待定 / 待实测]`）
 1. **意图路由、专家切换与实时转交具体策略**（自动路由触发、单槽切换 vs LES 极速换入/局部共驻、实时中转交形态；锁死透明、手动可控与 `L4`/`I4` 底线）— [memory-agent-routing.md](memory-agent-routing.md#3-意图路由专家切换与纯黑盒调度契约i12--待定--随-les-与引擎能力演进)
@@ -163,6 +168,8 @@
 6. **持续倾听分块时序摘要、轻量本地唤醒门控与下一代 Time-Aware Omni 四项高阶时间感知**（三档在场态与混合双轨提醒架构已定；极低功耗本地唤醒门控实现、多小时分块时序摘要具体粒度与下一代 Time-Aware Omni 的礼貌时机/隐式承诺/回桌衔接/时间锚点回溯随模型与实测演进）— [live-session.md](live-session.md) · [memory-agent-routing.md](memory-agent-routing.md)
 7. **`MiniCPM-SALA` 超长低 KV 专才推理支持（`[待引擎支持后开放]`）** — [information-architecture.md](information-architecture.md) · [memory-agent-routing.md](memory-agent-routing.md)
 8. **任意原始录音端侧即时特征提取克隆（`[待引擎特征提取就绪 / 待实测]`）** — [live-session.md](live-session.md)
+9. **全双工引擎输出用户侧转写（`[待引擎支持后开放]`）与持续倾听长时低频视觉滑窗（`[待定 / 随引擎滑窗能力演进]`）** — [live-session.md](live-session.md#对底层实时引擎的纯黑盒期望)
+10. **本机说话人 / 面容识别（`[待实测]`）**（达标前仅作 `I13` 归属的辅助线索，不作唯一依据；需以真实书桌远场、短句与外放干扰录音评估误识率）— [state-and-invariants.md](state-and-invariants.md)
 
 ### 关键真机待测项（`[待实测]`）
 1. **公证非沙盒 DMG 接入 iCloud CloudKit 全闭环**（含 `Contents/embedded.provisionprofile`、加密同步、多机合并与删云）— [system-integration.md](../platforms/macos/features/system-integration.md#4-developer-id-公证独立分发-dmg-与-icloud-cloudkit)
